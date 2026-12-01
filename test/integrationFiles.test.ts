@@ -61,6 +61,14 @@ describe('Home Assistant integration files', () => {
     expect(profileSource).toContain('"weatherRoundTemperature"');
   });
 
+  it('refreshes right after a command button press, at most once a second', () => {
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
+    const coordinatorSource = readFileSync(join(root, 'custom_components/immich_frame/coordinator.py'), 'utf8');
+
+    expect(buttonSource).toMatch(/send_command\(self\._command\)\n(?:\s*#.*\n)*\s*await self\.coordinator\.async_request_refresh\(\)/);
+    expect(coordinatorSource).toContain('request_refresh_debouncer=Debouncer(hass, LOGGER, cooldown=1, immediate=True)');
+  });
+
   it('does not expose the unreliable FreeKiosk D-pad up command button', () => {
     const source = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
 

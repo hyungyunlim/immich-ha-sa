@@ -4,6 +4,7 @@ from datetime import timedelta
 import logging
 from typing import Any
 
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.core import HomeAssistant
 
@@ -20,6 +21,9 @@ class ImmichFrameCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=30),
+            # A press or slider change refreshes at most once a second instead of HA's default 10 s, so its result
+            # (e.g. the volume a kiosk overlay shows as a bar) reaches HA right away even for repeated presses.
+            request_refresh_debouncer=Debouncer(hass, LOGGER, cooldown=1, immediate=True),
         )
         self.client = client
         self.profile_name_draft = ""

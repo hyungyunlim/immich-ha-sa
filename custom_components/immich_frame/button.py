@@ -88,6 +88,8 @@ class ImmichFrameCommandButton(CoordinatorEntity[ImmichFrameCoordinator], Button
 
     async def async_press(self) -> None:
         await self.coordinator.client.send_command(self._command)
+        # Volume, screen and mute commands change the remote status entities: show that now, not at the next poll.
+        await self.coordinator.async_request_refresh()
 
 
 class ImmichFrameSaveProfileButton(CoordinatorEntity[ImmichFrameCoordinator], ButtonEntity):
