@@ -24,6 +24,10 @@ const REMOTE_BRIGHTNESS_RESTORE_DELAY_MS = 500;
 const REMOTE_REQUEST_TIMEOUT_MS = 7_000;
 const REMOTE_REQUEST_OFFLINE_TIMEOUT_MS = 2_000;
 const REMOTE_VOLUME_STEP = 10;
+// FreeKiosk's /api/status reports a new media volume ~0.25 s after /api/volume returns (Toss Front, 2026-12-01), so
+// a read right after a set (HA's refresh, the next Volume Up) saw the old value. A volume set replies after this.
+// ponytail: fixed wait; poll /api/status for the change if a device needs longer.
+const REMOTE_VOLUME_SETTLE_MS = 400;
 const FRAME_COMMAND_ACK_TIMEOUT_MS = 3_000;
 
 export type RemoteAvailability = 'online' | 'offline' | 'unknown';
@@ -2786,21 +2790,13 @@ async function sendRemoteCommand(
     if (volume === undefined) {
       throw new RemoteCommandError('REMOTE_VOLUME_UNAVAILABLE', 'FreeKiosk did not report its media volume.', 502, true);
     }
-    const endpoint = '/api/volume';
-    const remote = await sendRemoteRequest(device, endpoint, {
-      method: 'POST',
-      body: { value: steppedRemoteVolume(volume, command) },
+    const { property: _property, value: _value, ...level } = await setRemoteLevel(
+      device,
+      'volume',
+      steppedRemoteVolume(volume, command),
       timeoutMs,
-    });
-    return {
-      provider: 'freekiosk',
-      command,
-      endpoint,
-      baseUrl: remote.baseUrl,
-      source: remote.source,
-      statusCode: remote.statusCode,
-      result: remote.result,
-    };
+    );
+    return { ...level, command };
   }
 
   const endpoint = freeKioskEndpoint(command);
@@ -3230,6 +3226,7 @@ async function setRemoteLevel(
     body: { value },
     timeoutMs,
   });
+  if (property === 'volume') await delay(REMOTE_VOLUME_SETTLE_MS);
   return {
     provider: 'freekiosk',
     property,

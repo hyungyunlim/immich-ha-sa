@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.120
+
+- After a volume change on a FreeKiosk frame (slider, Volume Up/Down, swipes), Home Assistant shows the new volume instead of the old one until the next poll. FreeKiosk reports a new volume about a quarter of a second after setting it, so the controller now waits 0.4 s before answering a volume change; quick repeated Volume Up presses also build on the right value.
+
 ## 0.1.119
 
 - Home Assistant shows the result of a frame button (Volume Up/Down, Screen On/Off, Device Mute Toggle, ...) right after the press instead of at the next 30-second poll, and repeated presses or slider moves refresh at most once a second instead of every 10 seconds. A kiosk overlay that shows a volume bar from Home Assistant's volume now shows it right away.

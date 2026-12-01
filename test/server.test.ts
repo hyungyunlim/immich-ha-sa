@@ -1247,6 +1247,7 @@ describe('controller API', () => {
     expect(brightness.json().data.brightnessRestoreValue).toBe(61);
     expect(store.getDevice('lenovo')?.remoteBrightnessRestoreValue).toBe(61);
 
+    const volumeStarted = Date.now();
     const volume = await server.inject({
       method: 'PUT',
       url: '/api/frames/lenovo/remote/volume',
@@ -1254,6 +1255,8 @@ describe('controller API', () => {
     });
     expect(volume.statusCode).toBe(200);
     expect(volume.json().data.endpoint).toBe('/api/volume');
+    // Replies only once FreeKiosk's status has had time to report the new volume (REMOTE_VOLUME_SETTLE_MS).
+    expect(Date.now() - volumeStarted).toBeGreaterThanOrEqual(390);
 
     expect(requests).toEqual([
       { method: 'GET', url: '/api/status', body: undefined, apiKey: 'test-key' },
