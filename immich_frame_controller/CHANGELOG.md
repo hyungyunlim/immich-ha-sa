@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.121
+
+- A frame that stopped showing photos overnight recovers by itself. After a night of flaky VPN, a remote frame kept only the calendar on a black screen until morning: its renderer had ended on a network error page that the watchdog could not read, so the watchdog did nothing, and the browser was still waiting on dead connections that left it one usable connection to the controller. The frame page now reloads itself when the renderer has been unreadable for a minute, or when a renderer reload still shows nothing new, which also frees those connections. It reloads only right after the controller answers, so a page load never lands on the kiosk browser's own error screen.
+
 ## 0.1.120
 
 - After a volume change on a FreeKiosk frame (slider, Volume Up/Down, swipes), Home Assistant shows the new volume instead of the old one until the next poll. FreeKiosk reports a new volume about a quarter of a second after setting it, so the controller now waits 0.4 s before answering a volume change; quick repeated Volume Up presses also build on the right value.

@@ -208,7 +208,7 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
     (function () {
       var deviceId = ${JSON.stringify(escapedDeviceId)};
       var pageVersion = ${JSON.stringify(FRAME_PAGE_VERSION)};
-      var reloadingForUpdate = false;
+      var reloadingPage = false;
       var stateUrl = '/api/frame/' + encodeURIComponent(deviceId) + '/state';
       var eventsUrl = '/api/frame/' + encodeURIComponent(deviceId) + '/events';
       var ackUrl = '/api/frame/' + encodeURIComponent(deviceId) + '/commands/ack';
@@ -353,6 +353,34 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
       var shownSince = Date.now();
       var piledSince = 0;
       var lastOddReport = 0;
+      var blindSince = 0;
+      var stuckReloads = 0;
+
+      // A page reload drops what a renderer reload cannot: an iframe left on a network error page, and dead
+      // connections the browser still waits on (they hold its six per host, so the slideshow starves). Reload only
+      // right after the controller answered, because a failed page load leaves the kiosk browser on its own error
+      // screen, out of reach of every watchdog here.
+      function reloadPageWhenReachable(reason) {
+        if (reloadingPage) return;
+        reportDiag(reason);
+        var probe = new XMLHttpRequest();
+        probe.open('GET', stateUrl, true);
+        probe.timeout = 90000; // may wait behind the event stream, which reopens after 70 s of silence
+        probe.onload = function () {
+          if (probe.status !== 200 || reloadingPage) return;
+          reloadingPage = true;
+          window.location.reload();
+        };
+        probe.send();
+      }
+
+      function rendererSameOrigin() {
+        try {
+          return new URL(lastRendererUrl, window.location.href).origin === window.location.origin;
+        } catch (error) {
+          return false;
+        }
+      }
 
       function stuckLimitMs() {
         var params = {};
@@ -366,8 +394,20 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
       }
 
       function checkRendererStuck() {
-        var doc = rendererSuspended ? null : iframeDocument();
-        if (!doc) return;
+        if (rendererSuspended) return;
+        var doc = iframeDocument();
+        if (!doc) {
+          // A same-origin renderer goes unreadable when a reload ends on an error page (seen after a night of
+          // flaky VPN: black screen until morning). A cross-origin one is never readable, so leave it alone.
+          if (!iframe || !rendererSameOrigin()) return;
+          blindSince = blindSince || Date.now();
+          if (Date.now() - blindSince > 60000) {
+            blindSince = 0;
+            reloadPageWhenReachable('renderer-unreadable');
+          }
+          return;
+        }
+        blindSince = 0;
         var frames = doc.querySelectorAll('.frame');
         var current = frames.length ? frameMediaKey(frames[frames.length - 1]) : null;
         // immich-kiosk normally holds one frame (two during a transition). Old frames piling up means the
@@ -388,13 +428,18 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
           piledSince = 0;
         }
         if (current !== shownFrame || readPlaybackState() === 'paused') {
+          if (current && current !== shownFrame) stuckReloads = 0; // a blank renderer is not progress
           shownFrame = current;
           shownSince = Date.now();
           return;
         }
         if (Date.now() - shownSince < stuckLimitMs()) return;
-        reportDiag('renderer-stuck');
         shownSince = Date.now();
+        if (stuckReloads++) {
+          reloadPageWhenReachable('renderer-stuck-page-reload');
+          return;
+        }
+        reportDiag('renderer-stuck');
         triggerKioskCommand('reload');
       }
 
@@ -477,8 +522,8 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
         if (!state) return;
         // After a controller update the frame picks up the new page by itself, without a kiosk-browser reload
         if (state.pageVersion && state.pageVersion !== pageVersion && !previewMode) {
-          if (!reloadingForUpdate) {
-            reloadingForUpdate = true;
+          if (!reloadingPage) {
+            reloadingPage = true;
             window.location.reload();
           }
           return;
