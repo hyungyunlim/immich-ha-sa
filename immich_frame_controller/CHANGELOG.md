@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.122
+
+- Frames can show rain. In the Frames panel, the Calendar tab (now *Calendar & rain*) picks a rain sensor per frame, and the pill then says when rain starts, how hard it falls (with streaks that fall faster in heavier rain and bars for the last 2 hours), and when it stops. It works best with the new [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) integration, which reads the minute rainfall of the nearest Korea Meteorological Administration station. Update both the add-on and the integration.
+
 ## 0.1.121
 
 - A frame that stopped showing photos overnight recovers by itself. After a night of flaky VPN, a remote frame kept only the calendar on a black screen until morning: its renderer had ended on a network error page that the watchdog could not read, so the watchdog did nothing, and the browser was still waiting on dead connections that left it one usable connection to the controller. The frame page now reloads itself when the renderer has been unreadable for a minute, or when a renderer reload still shows nothing new, which also frees those connections. It reloads only right after the controller answers, so a page load never lands on the kiosk browser's own error screen.

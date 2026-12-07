@@ -16,7 +16,7 @@ import { FreeKioskMqttBridge, type FreeKioskMqttSnapshot } from './mqttClient.js
 import { buildProxiedRendererUrl, buildRendererUrl, controllerBaseUrlForContext } from './rendererUrl.js';
 import { renderSetupBlockedPage, renderSetupPage } from './setupPage.js';
 import { JsonStore } from './store.js';
-import type { AgendaItem, AlbumCache, FrameClaim, FrameCommand, FrameDevice, FrameNotice, FrameState, PersonCache } from './types.js';
+import type { AgendaForFrame, AlbumCache, FrameClaim, FrameCommand, FrameDevice, FrameNotice, FrameState, PersonCache } from './types.js';
 
 const REMOTE_DISCOVERY_RETRY_MS = 30_000;
 const REMOTE_DISCOVERY_TIMEOUT_MS = 1_500;
@@ -312,9 +312,19 @@ const AgendaItemsSchema = z.array(z.object({
   end: z.string().min(10).max(40).optional(),
   allDay: z.boolean(),
 })).max(100);
+const RainMmSchema = z.number().min(0).max(1000);
+const RainSchema = z.object({
+  raining: z.boolean(),
+  started: z.string().datetime({ offset: true }).nullable().default(null),
+  stopped: z.string().datetime({ offset: true }).nullable().default(null),
+  hour: RainMmSchema.nullable().default(null),
+  today: RainMmSchema.nullable().default(null),
+  recent: z.array(RainMmSchema).max(24).default([]),
+  wet: z.array(z.number().int().min(0).max(60)).max(24).default([]),
+});
 const AgendaSchema = z.union([
   z.object({
-    frames: z.record(z.object({ items: AgendaItemsSchema, widget: z.boolean().default(false) }))
+    frames: z.record(z.object({ items: AgendaItemsSchema, widget: z.boolean().default(false), rain: RainSchema.optional() }))
       .refine((frames) => Object.keys(frames).length <= 50, 'At most 50 frames.'),
     locale: z.string().min(2).max(10).default('en'),
   }),
@@ -1941,10 +1951,10 @@ export function createServer(deps: ServerDeps): FastifyInstance {
     return ok(agendaForFrame(deviceId));
   });
 
-  function agendaForFrame(deviceId: string): { items: AgendaItem[]; locale: string; widget: boolean } {
+  function agendaForFrame(deviceId: string): AgendaForFrame {
     const agenda = store.getAgenda();
     const entry = agenda.frames[deviceId];
-    return { items: entry?.items ?? [], locale: agenda.locale, widget: Boolean(entry?.widget) };
+    return { items: entry?.items ?? [], locale: agenda.locale, widget: Boolean(entry?.widget), rain: entry?.rain };
   }
 
   function noticesForFrame(deviceId: string): Array<Pick<FrameNotice, 'id' | 'text' | 'until'>> {

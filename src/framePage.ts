@@ -92,6 +92,49 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
       margin-right: 1.2vmin;
       opacity: 0.8;
     }
+    /* Rain in the pill: falling streaks that get denser and faster with the intensity, and 2 hours of
+       10-minute bars. Only transforms animate, so the Lenovo WebView keeps it on the compositor. */
+    .rain-icon, .rain-bars {
+      display: inline-block;
+      position: relative;
+      height: 2.4vmin;
+      vertical-align: -0.3vmin;
+      overflow: hidden;
+    }
+    .rain-icon {
+      width: 2.8vmin;
+      margin-right: 1.3vmin;
+    }
+    .rain-icon i {
+      position: absolute;
+      top: 0;
+      width: 0.3vmin;
+      height: 1.1vmin;
+      border-radius: 0.2vmin;
+      background: rgba(160, 205, 255, 0.95);
+      animation: rain-fall 1s linear infinite;
+    }
+    @keyframes rain-fall {
+      from { transform: translateY(-2.2vmin); }
+      to { transform: translateY(2.6vmin); }
+    }
+    .rain-icon.lv0 i { width: 0.42vmin; height: 0.5vmin; }
+    .rain-icon.lv3 i { height: 1.6vmin; }
+    .rain-icon.lv4 i { height: 2.1vmin; }
+    .rain-bars {
+      width: 9.4vmin;
+      margin-left: 1.6vmin;
+    }
+    .rain-bars i {
+      position: absolute;
+      bottom: 0;
+      width: 0.55vmin;
+      border-radius: 0.15vmin 0.15vmin 0 0;
+      background: rgba(160, 205, 255, 0.9);
+    }
+    .rain-bars i.dry {
+      background: rgba(255, 255, 255, 0.2);
+    }
     body.suspended #notice {
       display: none;
     }
@@ -228,12 +271,20 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
         ko: {
           today: '오늘', tomorrow: '내일', allDay: '종일', listTitle: '오늘의 일정', noEvents: '일정 없음',
           days: ['일', '월', '화', '수', '목', '금', '토'],
-          monthTitle: function (month) { return (month + 1) + '월'; }
+          monthTitle: function (month) { return (month + 1) + '월'; },
+          rainStarted: '비가 내리기 시작했어요', rainStopped: '비가 그쳤어요',
+          rainLevels: ['빗방울이 떨어져요', '약한 비', '보통 비', '강한 비', '매우 강한 비'],
+          rainRate: function (mm) { return '시간당 ' + mm + 'mm'; },
+          rainToday: function (mm) { return '오늘 ' + mm + 'mm'; }
         },
         en: {
           today: 'Today', tomorrow: 'Tomorrow', allDay: 'All day', listTitle: "Today's events", noEvents: 'No events',
           days: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-          monthTitle: function (month) { return months[month]; }
+          monthTitle: function (month) { return months[month]; },
+          rainStarted: 'It started raining', rainStopped: 'The rain stopped',
+          rainLevels: ['A few drops', 'Light rain', 'Moderate rain', 'Heavy rain', 'Very heavy rain'],
+          rainRate: function (mm) { return mm + ' mm/h'; },
+          rainToday: function (mm) { return mm + ' mm today'; }
         }
       };
       var iframe = document.getElementById('renderer');
@@ -892,8 +943,85 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
         return list;
       }
 
+      // Rain, while it lasts and for half an hour after: "started" for its first 15 minutes, then the
+      // intensity (KMA's classes on mm/h) with the last 2 hours as bars.
+      var RAIN_FRESH_MS = 15 * 60000;
+      var RAIN_AFTER_MS = 30 * 60000;
+
+      function rainRate(rain) {
+        var recent = rain.recent || [];
+        var last20 = (recent[recent.length - 1] || 0) + (recent[recent.length - 2] || 0);
+        return Math.max(rain.hour || 0, last20 * 3); // the hour lags at the start, the last 20 minutes don't
+      }
+
+      function rainLevel(rate) {
+        return rate < 0.5 ? 0 : rate < 3 ? 1 : rate < 15 ? 2 : rate < 30 ? 3 : 4;
+      }
+
+      function mm(value) {
+        return String(Math.round(value * 10) / 10);
+      }
+
+      function rainItem() {
+        var rain = agenda.rain;
+        if (!rain) return null;
+        var words = agendaWordsFor();
+        var now = Date.now();
+        if (rain.raining) {
+          var rate = rainRate(rain);
+          var level = rainLevel(rate);
+          var fresh = rain.started && now - Date.parse(rain.started) < RAIN_FRESH_MS;
+          var text = fresh ? words.rainStarted : words.rainLevels[level] + (level ? ' · ' + words.rainRate(mm(rate)) : '');
+          return { key: 'r' + text + (fresh ? '' : (rain.recent || []).join(',') + (rain.wet || []).join(',')), rain: rain, level: level, bars: !fresh, text: text };
+        }
+        if (rain.stopped && now - Date.parse(rain.stopped) < RAIN_AFTER_MS) {
+          var after = words.rainStopped + (rain.today >= 0.5 ? ' · ' + words.rainToday(mm(rain.today)) : '');
+          return { key: 'r' + after, rain: rain, level: -1, bars: true, text: after };
+        }
+        return null;
+      }
+
+      var RAIN_FALL_SECONDS = [2, 1.3, 0.9, 0.6, 0.42]; // per level: drops .. very heavy rain
+
+      function renderRain(item) {
+        if (item.level >= 0) { // after the rain only its bars stay
+          var icon = document.createElement('span');
+          icon.className = 'rain-icon lv' + item.level;
+          var streaks = 3 + item.level;
+          var seconds = RAIN_FALL_SECONDS[item.level];
+          for (var i = 0; i < streaks; i++) {
+            var streak = document.createElement('i');
+            // Even phases keep some streaks in view at any moment; a shuffled order looks less mechanical
+            streak.style.left = (0.15 + ((i * 2) % streaks) * 2.3 / streaks).toFixed(2) + 'vmin';
+            streak.style.animationDuration = seconds + 's';
+            streak.style.animationDelay = (-seconds * i / streaks).toFixed(2) + 's';
+            icon.appendChild(streak);
+          }
+          noticeEl.appendChild(icon);
+        }
+        noticeEl.appendChild(document.createTextNode(item.text));
+        var recent = item.rain.recent || [];
+        if (!item.bars || !recent.length) return;
+        var bars = document.createElement('span');
+        bars.className = 'rain-bars';
+        recent.forEach(function (value, i) {
+          var bar = document.createElement('i');
+          var wet = value > 0 || (item.rain.wet || [])[i] > 0;
+          // Square root, so drizzle still shows; full height at 5 mm in 10 minutes (30 mm/h)
+          bar.style.height = Math.max(wet ? 14 : 6, Math.round(Math.sqrt(Math.min(value, 5) / 5) * 100)) + '%';
+          bar.style.left = (i * 0.8) + 'vmin';
+          if (!wet) bar.className = 'dry';
+          bars.appendChild(bar);
+        });
+        noticeEl.appendChild(bars);
+      }
+
       function renderNotice(item) {
         noticeEl.textContent = '';
+        if (item.rain) {
+          renderRain(item);
+          return;
+        }
         if (item.chip) {
           var chip = document.createElement('span');
           chip.className = item.today ? 'chip today' : 'chip';
@@ -980,7 +1108,8 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
           widgetEl.className = '';
         }
         placeOverlays();
-        var items = noticeItems().concat(agenda.widget ? [] : eventItems());
+        var rain = rainItem();
+        var items = (rain ? [rain] : []).concat(noticeItems(), agenda.widget ? [] : eventItems());
         if (!items.length) {
           noticeEl.className = '';
           noticeKey = '';
@@ -989,6 +1118,11 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
         noticeIndex = (noticeIndex + 1) % items.length;
         var item = items[noticeIndex];
         if (noticeEl.className === 'show' && noticeKey === item.key) return;
+        if (noticeEl.className === 'show' && item.rain && noticeKey.charAt(0) === 'r') { // new numbers: no fade
+          noticeKey = item.key;
+          renderNotice(item);
+          return;
+        }
         var delay = noticeEl.className === 'show' ? 600 : 0;
         noticeEl.className = '';
         noticeKey = item.key;

@@ -107,6 +107,36 @@ describe('frame page', () => {
     expect(crossOrigin.env.calls).toEqual([]);
   });
 
+  it('shows rain as started, then its intensity with bars, then stopped for half an hour', () => {
+    const html = renderFramePage(device);
+    const words = html.match(/var agendaWords = \{[\s\S]*?\n {6}\};\n/)?.[0];
+    const logic = html.match(/var RAIN_FRESH_MS[\s\S]*?(?=\n {6}function renderRain)/)?.[0];
+    expect(words && logic).toBeTruthy();
+    const now = Date.parse('2026-07-01T15:00:00+09:00');
+    const rainItem = (rain: object | null) => new Function('Date', 'rain', `
+      var months = [], agenda = { locale: 'ko-KR', rain: rain };
+      ${words}
+      function agendaWordsFor() { return agendaWords.ko; }
+      ${logic}
+      return rainItem();
+    `)({ now: () => now, parse: Date.parse }, rain);
+    const at = (minutesAgo: number) => new Date(now - minutesAgo * 60000).toISOString();
+    const base = { hour: null, today: null, recent: [] as number[], wet: [] as number[], stopped: null };
+
+    expect(rainItem(null)).toBeNull();
+    expect(rainItem({ ...base, raining: true, started: at(5) })).toMatchObject({ text: '비가 내리기 시작했어요', bars: false });
+    // Drizzle under 0.5 mm/h: drops, no rate
+    expect(rainItem({ ...base, raining: true, started: at(40), recent: [0, 0], wet: [3, 10] }))
+      .toMatchObject({ text: '빗방울이 떨어져요', level: 0, bars: true });
+    // 1.5 mm in each of the last two 10-minute bins = 9 mm/h, above the lagging hour total
+    expect(rainItem({ ...base, raining: true, started: at(40), hour: 2, recent: [0, 1.5, 1.5], wet: [0, 10, 10] }))
+      .toMatchObject({ text: '보통 비 · 시간당 9mm', level: 2 });
+    expect(rainItem({ ...base, raining: true, started: at(90), hour: 32.5 })).toMatchObject({ text: '매우 강한 비 · 시간당 32.5mm', level: 4 });
+    expect(rainItem({ ...base, raining: false, started: at(90), stopped: at(10), today: 12.5 }))
+      .toMatchObject({ text: '비가 그쳤어요 · 오늘 12.5mm', level: -1 });
+    expect(rainItem({ ...base, raining: false, started: at(90), stopped: at(31), today: 12.5 })).toBeNull();
+  });
+
   it('supports explicit play and pause commands with state verification', () => {
     const html = renderFramePage(device);
 

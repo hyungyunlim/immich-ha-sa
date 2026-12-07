@@ -16,7 +16,7 @@ Notices work on every frame the controller serves; no companion app is needed. F
 
 ## Calendar events
 
-The **Calendar** tab of the **Frames** panel shows upcoming events from Home Assistant calendars between the notices, such as *[Today] 19:00 Swimming* or *[Tomorrow] All day Grandma's birthday*. Each frame has its own calendars, days, and widget setting, so the kitchen can show the family calendar while grandma's frame shows only the grandchildren's events.
+The **Calendar & rain** tab of the **Frames** panel shows upcoming events from Home Assistant calendars between the notices, such as *[Today] 19:00 Swimming* or *[Tomorrow] All day Grandma's birthday*. Each frame has its own calendars, days, and widget setting, so the kitchen can show the family calendar while grandma's frame shows only the grandchildren's events.
 
 1. Pick a frame at the top of the tab. Frames that already show an agenda have a dot.
 2. Tick the calendars to show on it. Any Home Assistant calendar works: the Google Calendar integration, Remote Calendar (an iCal link), or a local calendar.
@@ -30,6 +30,16 @@ A frame with no calendars ticked and the widget off shows no agenda. Settings fr
 Turn on **Show as a calendar widget** to replace the pill with a small, quiet card near the bottom of the frame: this month's calendar with today circled and a dot on days with events, next to a *Today's events* list of the next events (today's events show their time; later ones also show their day). Notices keep their own pill, just above the card. It works without any calendar ticked too, as a month calendar. Turn it off and events take turns with the notices in the pill again.
 
 The integration rereads the calendars every 15 minutes and right after you save. Frames show the next five events that have not ended, after the notices, with today's events marked in amber. Events in two subscribed copies of the same calendar show once.
+
+## Rain
+
+Pick a rain sensor under **Rain** in the same tab and the pill reports rain while it falls. With the `binary_sensor.kma_..._rain` of the [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) integration, which reads the minute rainfall (in 0.1 mm) of a nearby Korea Meteorological Administration station, it goes like this:
+
+- For the first 15 minutes: *It started raining*
+- Then how hard and how much: *Moderate rain · 7.5 mm/h*, in KMA's classes (light under 3 mm/h, moderate under 15, heavy under 30, then very heavy). Drizzle under 0.5 mm/h shows as *A few drops*. The streaks in front fall denser and faster as the rain gets heavier, and the small bars behind show the last 2 hours in 10-minute steps.
+- For 30 minutes after it stops: *The rain stopped · 12.5 mm today*
+
+Rain comes before the notices and takes turns with them. Changes reach the frame as soon as the sensor changes. Any other rain binary sensor works too, but then the pill only says whether it rains. Rain is set per frame as well, so a frame in another town can follow its own station.
 
 ## From automations
 

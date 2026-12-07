@@ -2,15 +2,19 @@
 //   Calls   - two-way WebRTC audio with frames running Frame Mic 0.6+. The offer goes through
 //             Home Assistant (/api/immich_frame/call); audio flows straight to the frame.
 //   Notices - short family notices the frames show as a pill over the slideshow.
-//   Agenda  - upcoming events from Home Assistant calendars, chosen per frame, shown between the notices.
+//   Agenda  - upcoming events from Home Assistant calendars, chosen per frame, shown between the notices,
+//             and rain from a chosen rain sensor.
 
 const STRINGS = {
   en: {
     title: "Frames",
     tabCalls: "Calls",
     tabNotices: "Notices",
-    tabAgenda: "Calendar",
+    tabAgenda: "Calendar & rain",
     calendars: "Calendars",
+    rain: "Rain",
+    rainOff: "Don't show rain",
+    rainHint: "Pick a rain sensor (such as KMA AWS Weather's) to show in the pill when rain starts, how hard it falls, and when it stops.",
     agendaOff: "With no calendars and the widget off, this frame shows no agenda.",
     noFrames: "No frames are set up yet.",
     days1: "Today only",
@@ -62,8 +66,11 @@ const STRINGS = {
     title: "액자",
     tabCalls: "통화",
     tabNotices: "공지",
-    tabAgenda: "일정",
+    tabAgenda: "일정·비",
     calendars: "캘린더",
+    rain: "비 소식",
+    rainOff: "표시 안 함",
+    rainHint: "비 센서(기상청 AWS 등)를 고르면 비가 오기 시작할 때, 얼마나 세게 오는지, 그쳤을 때를 알약에 보여 줘요.",
     agendaOff: "캘린더를 고르지 않고 위젯도 끄면 이 액자에는 일정이 나오지 않아요.",
     noFrames: "아직 설정된 액자가 없어요.",
     days1: "오늘만",
@@ -492,6 +499,7 @@ class ImmichFramePanel extends HTMLElement {
         calendars: checked("calendar"),
         days: Number(form.days.value),
         widget: form.widget.checked,
+        rain: form.rain.value,
       });
       this._agendaError = null;
       this._renderAgenda(true);
@@ -522,7 +530,13 @@ class ImmichFramePanel extends HTMLElement {
     if (!this._frames.some((f) => f.device_id === this._agendaFrame)) {
       this._agendaFrame = (this._frames.find((f) => configured[f.device_id]) || this._frames[0]).device_id;
     }
-    const settings = configured[this._agendaFrame] || { calendars: [], days: 3, widget: false };
+    const settings = configured[this._agendaFrame] || { calendars: [], days: 3, widget: false, rain: "" };
+    // Rain sensors: KMA AWS Weather's (rainfall in its attributes) and anything named rain
+    const rainSensors = Object.values(this._hass.states)
+      .filter((state) => state.entity_id.startsWith("binary_sensor.")
+        && ("rain_60m" in state.attributes || /rain|precip/i.test(state.entity_id) || state.entity_id === settings.rain))
+      .map((state) => ({ id: state.entity_id, name: state.attributes.friendly_name || state.entity_id }))
+      .sort((a, b) => a.name.localeCompare(b.name));
     const calendars = Object.values(this._hass.states)
       .filter((state) => state.entity_id.startsWith("calendar."))
       .map((state) => ({ id: state.entity_id, name: state.attributes.friendly_name || state.entity_id }))
@@ -551,6 +565,12 @@ class ImmichFramePanel extends HTMLElement {
           <label class="toggle"><input type="checkbox" name="widget" ${settings.widget ? "checked" : ""}>${escapeHtml(t.widget)}</label>
           <div class="hint">${escapeHtml(t.widgetHint)}</div>
           <div class="hint">${escapeHtml(t.agendaOff)}</div>
+          <div class="label">${escapeHtml(t.rain)}</div>
+          <select name="rain">
+            <option value="">${escapeHtml(t.rainOff)}</option>
+            ${rainSensors.map((r) => `<option value="${escapeHtml(r.id)}" ${settings.rain === r.id ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}
+          </select>
+          <div class="hint">${escapeHtml(t.rainHint)}</div>
           <div class="error">${escapeHtml(this._agendaError || agenda.error || "")}</div>
           <div class="actions"><button name="save">${escapeHtml(t.save)}</button>
             <span class="status">${saved ? escapeHtml(t.saved) : ""}</span></div>

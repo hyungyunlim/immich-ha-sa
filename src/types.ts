@@ -297,6 +297,28 @@ export interface FrameAgendaEntry {
   items: AgendaItem[];
   /** Show a month calendar card with the event list instead of rotating events in the notice pill. */
   widget: boolean;
+  /** Rain where the frame is; it rides along with the agenda so it reaches the page the same way. */
+  rain?: FrameRain;
+}
+
+/** What one frame's page gets: its agenda entry plus the shared locale. */
+export interface AgendaForFrame extends FrameAgendaEntry {
+  locale: string;
+}
+
+/** From a Home Assistant rain binary sensor, such as KMA AWS Weather's; only raining is required. */
+export interface FrameRain {
+  raining: boolean;
+  /** Start of the current or last spell, ISO with offset. */
+  started: string | null;
+  /** End of the last spell; null while it rains. */
+  stopped: string | null;
+  /** Millimetres over the last hour and since midnight. */
+  hour: number | null;
+  today: number | null;
+  /** Millimetres per 10 minutes over the last 2 hours, oldest first, and the minutes with rain in each. */
+  recent: number[];
+  wet: number[];
 }
 
 /** A short family notice shown on frames as a small pill over the slideshow. */

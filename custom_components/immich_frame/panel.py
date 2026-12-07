@@ -4,7 +4,7 @@
   this integration and the controller; the frame answers automatically and audio then flows directly
   between the browser and the frame, so the caller must reach the frame's network (home LAN or VPN).
 - Notices: short family notices the frames show as a pill over the slideshow.
-- Agenda: upcoming events from chosen Home Assistant calendars, shown between the notices.
+- Agenda: upcoming events from chosen Home Assistant calendars, shown between the notices, and rain.
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ class ImmichFrameNoticeView(HomeAssistantView):
 
 
 class ImmichFrameAgendaView(HomeAssistantView):
-    """GET returns each frame's agenda settings and events; POST {device_id, calendars, days, widget} saves one frame."""
+    """GET returns each frame's agenda settings and events; POST {device_id, calendars, days, widget, rain} saves one frame."""
 
     url = f"{API_PATH}/agenda"
     name = "api:immich_frame:agenda"
@@ -211,9 +211,12 @@ class ImmichFrameAgendaView(HomeAssistantView):
             calendars = [str(c) for c in body["calendars"] if str(c).startswith("calendar.")]
             days = int(body["days"])
             widget = bool(body.get("widget", False))
+            rain = str(body.get("rain") or "")
         except (ValueError, KeyError, TypeError):
-            return self.json_message("Send {device_id, calendars: [...], days: N, widget: bool}", 400)
+            return self.json_message("Send {device_id, calendars: [...], days: N, widget: bool, rain: entity_id}", 400)
         if not 1 <= days <= 14:
             return self.json_message("days must be between 1 and 14", 400)
-        await agenda.async_update(device_id, calendars, days, widget)
+        if rain and not rain.startswith("binary_sensor."):
+            return self.json_message("rain must be a binary_sensor entity", 400)
+        await agenda.async_update(device_id, calendars, days, widget, rain)
         return self._state(agenda)
