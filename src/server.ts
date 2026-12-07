@@ -3726,7 +3726,9 @@ const KIOSK_PROXY_COMPAT_CSS = `
 }
 .asset--metadata--description {
   box-sizing: border-box !important;
-  width: 100% !important;
+  /* Centered at the bottom: hugs a short caption, a long one wraps at 72rem (kiosk's column is left-aligned). */
+  align-self: center !important;
+  width: auto !important;
   max-width: 72rem !important;
   align-items: flex-start !important;
   gap: 0 !important;

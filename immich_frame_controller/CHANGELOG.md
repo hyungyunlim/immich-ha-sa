@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.123
+
+- A photo's description sits in the middle of the bottom edge. On screens wider than the description's 72rem limit, such as a browser on a large monitor, it hugged the left edge. A short description now fits its text, and a long one wraps at the same width with its lines still left-aligned. Add-on update only.
+
 ## 0.1.122
 
 - Frames can show rain. In the Frames panel, the Calendar tab (now *Calendar & rain*) picks a rain sensor per frame, and the pill then says when rain starts, how hard it falls (with streaks that fall faster in heavier rain and bars for the last 2 hours), and when it stops. It works best with the new [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) integration, which reads the minute rainfall of the nearest Korea Meteorological Administration station. Update both the add-on and the integration.
