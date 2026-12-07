@@ -951,7 +951,8 @@ export function renderFramePage(device: FrameDevice, options: FramePageOptions =
       function rainRate(rain) {
         var recent = rain.recent || [];
         var last20 = (recent[recent.length - 1] || 0) + (recent[recent.length - 2] || 0);
-        return Math.max(rain.hour || 0, last20 * 3); // the hour lags at the start, the last 20 minutes don't
+        // the hour lags at the start, the last 20 minutes don't; the radar sees rain a 0.5 mm gauge has yet to count
+        return Math.max(rain.hour || 0, last20 * 3, rain.radar || 0);
       }
 
       function rainLevel(rate) {

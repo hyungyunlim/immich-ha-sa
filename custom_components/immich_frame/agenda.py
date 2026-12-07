@@ -170,6 +170,7 @@ def _rain(hass: HomeAssistant, entity_id: str | None) -> dict[str, Any] | None:
         "started": time(attrs.get("started")),
         "stopped": time(attrs.get("stopped")),
         "hour": mm(attrs.get("rain_60m")),
+        "radar": mm(attrs.get("radar")),  # mm/h on the radar there (KMA AWS Weather 0.1.2+)
         "today": mm(attrs.get("rain_today")),
         "recent": series(attrs.get("recent"), 1000),
         "wet": [int(v) for v in series(attrs.get("wet"), 60)],

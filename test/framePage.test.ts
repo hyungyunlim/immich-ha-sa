@@ -121,7 +121,7 @@ describe('frame page', () => {
       return rainItem();
     `)({ now: () => now, parse: Date.parse }, rain);
     const at = (minutesAgo: number) => new Date(now - minutesAgo * 60000).toISOString();
-    const base = { hour: null, today: null, recent: [] as number[], wet: [] as number[], stopped: null };
+    const base = { hour: null, today: null, radar: null, recent: [] as number[], wet: [] as number[], stopped: null };
 
     expect(rainItem(null)).toBeNull();
     expect(rainItem({ ...base, raining: true, started: at(5) })).toMatchObject({ text: '비가 내리기 시작했어요', bars: false });
@@ -132,6 +132,8 @@ describe('frame page', () => {
     expect(rainItem({ ...base, raining: true, started: at(40), hour: 2, recent: [0, 1.5, 1.5], wet: [0, 10, 10] }))
       .toMatchObject({ text: '보통 비 · 시간당 9mm', level: 2 });
     expect(rainItem({ ...base, raining: true, started: at(90), hour: 32.5 })).toMatchObject({ text: '매우 강한 비 · 시간당 32.5mm', level: 4 });
+    // The gauge has counted only 0.5 mm in the hour, the radar sees 2 mm/h
+    expect(rainItem({ ...base, raining: true, started: at(40), hour: 0.5, radar: 2 })).toMatchObject({ text: '약한 비 · 시간당 2mm', level: 1 });
     expect(rainItem({ ...base, raining: false, started: at(90), stopped: at(10), today: 12.5 }))
       .toMatchObject({ text: '비가 그쳤어요 · 오늘 12.5mm', level: -1 });
     expect(rainItem({ ...base, raining: false, started: at(90), stopped: at(31), today: 12.5 })).toBeNull();

@@ -1792,7 +1792,7 @@ describe('calendar agenda', () => {
     expect(Object.keys((await server.inject({ method: 'GET', url: '/api/agenda' })).json().data.frames)).toEqual(['kitchen', 'lenovo']);
 
     // Rain rides along per frame; a plain binary sensor sends only raining
-    const rain = { raining: true, started: '2026-07-01T14:00:00+09:00', stopped: null, hour: 4.5, today: 12, recent: [0, 1.5], wet: [0, 10] };
+    const rain = { raining: true, started: '2026-07-01T14:00:00+09:00', stopped: null, hour: 4.5, today: 12, radar: 6, recent: [0, 1.5], wet: [0, 10] };
     const withRain = await server.inject({
       method: 'PUT',
       url: '/api/agenda',
@@ -1801,7 +1801,7 @@ describe('calendar agenda', () => {
     expect(withRain.statusCode).toBe(200);
     expect((await server.inject({ method: 'GET', url: '/api/frame/kitchen/agenda' })).json().data).toEqual({ items: [], locale: 'ko', widget: false, rain });
     expect((await server.inject({ method: 'GET', url: '/api/frame/lenovo/agenda' })).json().data.rain)
-      .toEqual({ raining: false, started: null, stopped: null, hour: null, today: null, recent: [], wet: [] });
+      .toEqual({ raining: false, started: null, stopped: null, hour: null, today: null, radar: null, recent: [], wet: [] });
     const badRain = await server.inject({
       method: 'PUT',
       url: '/api/agenda',

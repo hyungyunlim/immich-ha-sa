@@ -319,6 +319,7 @@ const RainSchema = z.object({
   stopped: z.string().datetime({ offset: true }).nullable().default(null),
   hour: RainMmSchema.nullable().default(null),
   today: RainMmSchema.nullable().default(null),
+  radar: RainMmSchema.nullable().default(null),
   recent: z.array(RainMmSchema).max(24).default([]),
   wet: z.array(z.number().int().min(0).max(60)).max(24).default([]),
 });

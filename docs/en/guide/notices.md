@@ -33,10 +33,10 @@ The integration rereads the calendars every 15 minutes and right after you save.
 
 ## Rain
 
-Pick a rain sensor under **Rain** in the same tab and the pill reports rain while it falls. With the `binary_sensor.kma_..._rain` of the [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) integration, which reads the minute rainfall (in 0.1 mm) of a nearby Korea Meteorological Administration station, it goes like this:
+Pick a rain sensor under **Rain** in the same tab and the pill reports rain while it falls. With the `binary_sensor.kma_..._rain` of the [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) integration, which reads the minute rainfall of a nearby Korea Meteorological Administration station and the radar there, it goes like this:
 
 - For the first 15 minutes: *It started raining*
-- Then how hard and how much: *Moderate rain · 7.5 mm/h*, in KMA's classes (light under 3 mm/h, moderate under 15, heavy under 30, then very heavy). Drizzle under 0.5 mm/h shows as *A few drops*. The streaks in front fall denser and faster as the rain gets heavier, and the small bars behind show the last 2 hours in 10-minute steps.
+- Then how hard and how much: *Moderate rain · 7.5 mm/h*, in KMA's classes (light under 3 mm/h, moderate under 15, heavy under 30, then very heavy). The rate is the gauge's or, when the gauge has yet to count light rain, the radar's. Drizzle under 0.5 mm/h shows as *A few drops*. The streaks in front fall denser and faster as the rain gets heavier, and the small bars behind show the last 2 hours in 10-minute steps.
 - For 30 minutes after it stops: *The rain stopped · 12.5 mm today*
 
 Rain comes before the notices and takes turns with them. Changes reach the frame as soon as the sensor changes. Any other rain binary sensor works too, but then the pill only says whether it rains. Rain is set per frame as well, so a frame in another town can follow its own station.

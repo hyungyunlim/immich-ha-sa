@@ -316,6 +316,8 @@ export interface FrameRain {
   /** Millimetres over the last hour and since midnight. */
   hour: number | null;
   today: number | null;
+  /** Millimetres per hour on the radar at the sensor (KMA AWS Weather 0.1.2+): light rain a coarse gauge misses. */
+  radar: number | null;
   /** Millimetres per 10 minutes over the last 2 hours, oldest first, and the minutes with rain in each. */
   recent: number[];
   wet: number[];

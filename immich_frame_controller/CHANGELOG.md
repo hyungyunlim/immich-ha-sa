@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.124
+
+- Rain on frames gives the radar's rate when the rain gauge has yet to count light rain. Some stations' gauges count only 0.5 mm, so in light rain the pill used to say *A few drops* or a far lower rate while the radar had 2 mm/h. Needs [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) 0.1.2, which adds the radar reading. Update both the add-on and the integration.
+
 ## 0.1.123
 
 - A photo's description sits in the middle of the bottom edge. On screens wider than the description's 72rem limit, such as a browser on a large monitor, it hugged the left edge. A short description now fits its text, and a long one wraps at the same width with its lines still left-aligned. Add-on update only.
