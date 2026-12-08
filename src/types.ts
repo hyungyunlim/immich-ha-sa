@@ -350,6 +350,8 @@ export interface ControllerAuth {
   pairing?: ControllerPairingState;
   /** Plaintext of the token sent to Home Assistant through Supervisor discovery; resent on every start. */
   discoveryToken?: string;
+  /** The service name the token was last offered under; unset if only 0.1.124 or older offered it. */
+  discoveryService?: string;
 }
 
 export interface ControllerApiToken {

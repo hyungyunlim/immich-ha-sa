@@ -9,6 +9,10 @@
           "controller_url": "Controller URL"
         }
       },
+      "migrate": {
+        "title": "Move frames to the renamed integration",
+        "description": "This integration's domain changed from `immich_frame` to `immich_frame_controller`, because another integration uses the old one. Frames still set up under the old domain ({count}): {frames}.\n\nSubmit to move them. Their devices and entities stay as they are, with the same entity IDs, names and areas.\n\nActions are now `immich_frame_controller.*`. The old `immich_frame.*` names keep working for now, unless another integration uses `immich_frame`."
+      },
       "pair": {
         "title": "Pair Controller",
         "description": "Open [the controller setup page]({setup_url}) and enter the pairing code. If you already have a controller API token, you can enter it instead.",
@@ -49,7 +53,14 @@
     },
     "abort": {
       "already_configured": "This frame controller is already configured.",
-      "all_devices_configured": "Every frame on this controller is already added."
+      "all_devices_configured": "Every frame on this controller is already added.",
+      "migrated": "Moved {count} frame(s) to the renamed integration. Restart Home Assistant to finish. To add another frame, add the integration again."
+    }
+  },
+  "issues": {
+    "legacy_action": {
+      "title": "Action {old} was renamed",
+      "description": "An automation or script called `{old}`. This integration's domain is now `immich_frame_controller`, so the action is `{new}`. Change the name there: the old one stops working in a later release."
     }
   }
 }

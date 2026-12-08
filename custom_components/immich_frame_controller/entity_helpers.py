@@ -13,6 +13,7 @@ def frame_label(device_id: str) -> str:
 
 def frame_unique_id(device_id: str, suffix: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9_]+", "_", device_id).strip("_").lower()
+    # Not DOMAIN: the prefix predates the rename, and entities are found again by this ID
     return f"immich_frame_{slug}_{suffix}"
 
 

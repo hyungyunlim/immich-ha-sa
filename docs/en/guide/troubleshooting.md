@@ -2,7 +2,7 @@
 
 ## A new Immich album does not appear in Home Assistant
 
-Album options come from the controller cache. The integration reads the cache every 30 seconds and the controller refreshes it from Immich every `album_refresh_interval_seconds` (default 900). Press the **Refresh Albums** button (or call `immich_frame.refresh_albums`) to force an immediate refresh.
+Album options come from the controller cache. The integration reads the cache every 30 seconds and the controller refreshes it from Immich every `album_refresh_interval_seconds` (default 900). Press the **Refresh Albums** button (or call `immich_frame_controller.refresh_albums`) to force an immediate refresh.
 
 ## Videos play without sound
 

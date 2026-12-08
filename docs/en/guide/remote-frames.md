@@ -27,7 +27,7 @@ The tunnel hostname should point to the controller, not at the Immich server or 
 Set the frame's network mode to `external` (or leave `auto`) so the controller emits public proxy URLs for that device — via the **Network Mode** select entity or:
 
 ```yaml
-service: immich_frame.set_network_mode
+service: immich_frame_controller.set_network_mode
 data:
   device_id: lenovo
   network_mode: external

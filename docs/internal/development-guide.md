@@ -5,7 +5,7 @@ This guide describes the working process for changing the Immich Frame Controlle
 The project has two runtime parts:
 
 - Controller add-on: TypeScript/Fastify app in `src/`, packaged as the Home Assistant add-on in `immich_frame_controller/`.
-- Home Assistant integration: Python custom integration in `custom_components/immich_frame/`.
+- Home Assistant integration: Python custom integration in `custom_components/immich_frame_controller/`.
 
 The add-on and integration are separate, but they should usually be released together with the same version number.
 
@@ -14,7 +14,8 @@ The add-on and integration are separate, but they should usually be released tog
 ```text
 src/                         Controller server and frame runtime
 test/                        Vitest controller API tests
-custom_components/immich_frame/
+test/ha/                     Home Assistant tests of the integration (pytest; see test_legacy_move.py)
+custom_components/immich_frame_controller/
                              Home Assistant integration entities, config flow, services
 immich_frame_controller/     Home Assistant add-on metadata and docs
 docs/                        PRDs and development documentation
@@ -27,7 +28,7 @@ Important files:
 package.json
 package-lock.json
 immich_frame_controller/config.yaml
-custom_components/immich_frame/manifest.json
+custom_components/immich_frame_controller/manifest.json
 ```
 
 Keep all four version values aligned for normal releases.
@@ -52,7 +53,7 @@ rg -n "route|command|remote|frame|state" src test
 For integration changes, start with:
 
 ```bash
-rg -n "entity|async_setup_entry|coordinator|service|unique_id" custom_components/immich_frame
+rg -n "entity|async_setup_entry|coordinator|service|unique_id" custom_components/immich_frame_controller
 ```
 
 3. Make the smallest coherent change.
@@ -69,7 +70,7 @@ Then manually update:
 
 ```text
 immich_frame_controller/config.yaml
-custom_components/immich_frame/manifest.json
+custom_components/immich_frame_controller/manifest.json
 ```
 
 Use the same version as `package.json`.
@@ -82,7 +83,7 @@ Run these before committing production-bound changes:
 npm run typecheck
 npm test
 npm run build
-python3 -m py_compile custom_components/immich_frame/*.py
+python3 -m py_compile custom_components/immich_frame_controller/*.py
 git diff --check
 ```
 
@@ -142,7 +143,7 @@ After the `main` push succeeds, wait for the required GitHub Actions runs and ve
 npm run typecheck
 npm test
 npm run build
-python3 -m py_compile custom_components/immich_frame/*.py
+python3 -m py_compile custom_components/immich_frame_controller/*.py
 gh run list --commit "$(git rev-parse HEAD)" --limit 20
 ```
 
@@ -239,7 +240,7 @@ Controller TypeScript or add-on config changed:
   - HA add-on update
   - No HA Core restart required
 
-custom_components/immich_frame changed:
+custom_components/immich_frame_controller changed:
   - HACS update or manual file update
   - HA Core restart required
 

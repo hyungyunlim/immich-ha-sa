@@ -1,6 +1,6 @@
 # 엔티티와 서비스
 
-프레임 디바이스마다 Home Assistant 디바이스 페이지가 생기고, 컨트롤러가 바꿀 수 있는 모든 것이 엔티티로, 자동화용으로는 `immich_frame.*` 서비스가 제공됩니다.
+프레임 디바이스마다 Home Assistant 디바이스 페이지가 생기고, 컨트롤러가 바꿀 수 있는 모든 것이 엔티티로, 자동화용으로는 `immich_frame_controller.*` 서비스가 제공됩니다.
 
 ## 주요 엔티티
 
@@ -28,16 +28,16 @@
 
 | 서비스 | 주요 필드 |
 | --- | --- |
-| `immich_frame.set_album` | `album_id`, `album_ids`, `album_name`, `album_names` |
-| `immich_frame.set_people` | `person_id`, `person_ids`, `person_name`, `person_names` |
-| `immich_frame.set_profile` | `profile_id` (필수) |
-| `immich_frame.save_profile` | `name`, `profile_id`, `overwrite` (기본 `true`) |
-| `immich_frame.delete_profile` | `profile_id` |
-| `immich_frame.refresh_albums` | — |
-| `immich_frame.refresh_people` | — |
-| `immich_frame.set_renderer_options` | 아래 참고 |
-| `immich_frame.set_network_mode` | `network_mode`: `auto` / `local` / `external` (필수) |
-| `immich_frame.show_notice` | `message` (필수), `duration` (분). `device_id`가 없으면 모든 액자에 표시. [가족 공지](./notices) 참고 |
+| `immich_frame_controller.set_album` | `album_id`, `album_ids`, `album_name`, `album_names` |
+| `immich_frame_controller.set_people` | `person_id`, `person_ids`, `person_name`, `person_names` |
+| `immich_frame_controller.set_profile` | `profile_id` (필수) |
+| `immich_frame_controller.save_profile` | `name`, `profile_id`, `overwrite` (기본 `true`) |
+| `immich_frame_controller.delete_profile` | `profile_id` |
+| `immich_frame_controller.refresh_albums` | — |
+| `immich_frame_controller.refresh_people` | — |
+| `immich_frame_controller.set_renderer_options` | 아래 참고 |
+| `immich_frame_controller.set_network_mode` | `network_mode`: `auto` / `local` / `external` (필수) |
+| `immich_frame_controller.show_notice` | `message` (필수), `duration` (분). `device_id`가 없으면 모든 액자에 표시. [가족 공지](./notices) 참고 |
 
 ### 프로필 저장
 
@@ -52,10 +52,10 @@
 
 현재 기기 밝기, 볼륨, 화면 전원, 배터리, 모션 상태처럼 하드웨어 상태에 가까운 값은 저장하지 않습니다.
 
-현재 설정으로 새 프로필을 만들려면 `immich_frame.save_profile`을 `name`과 함께 호출합니다:
+현재 설정으로 새 프로필을 만들려면 `immich_frame_controller.save_profile`을 `name`과 함께 호출합니다:
 
 ```yaml
-service: immich_frame.save_profile
+service: immich_frame_controller.save_profile
 data:
   name: Morning
   profile_id: morning
@@ -76,13 +76,13 @@ data:
 기존 프로필을 업데이트하려면 먼저 해당 프로필을 로드하고, 설정을 바꾼 뒤 같은 `profile_id`로 다시 저장합니다:
 
 ```yaml
-service: immich_frame.set_profile
+service: immich_frame_controller.set_profile
 data:
   profile_id: morning
 ```
 
 ```yaml
-service: immich_frame.set_renderer_options
+service: immich_frame_controller.set_renderer_options
 data:
   durationSeconds: 45
   showWeather: true
@@ -90,7 +90,7 @@ data:
 ```
 
 ```yaml
-service: immich_frame.save_profile
+service: immich_frame_controller.save_profile
 data:
   profile_id: morning
   overwrite: true
@@ -110,7 +110,7 @@ data:
 - **Kiosk UI**: `disableNavigation`, `hideCursor`, `showProgressBar`, `progressBarPosition`
 - **디스플레이 보호**: `burnInInterval`, `burnInDuration`, `burnInOpacity`, `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, `disableSleep`
 
-셀렉터를 포함한 전체 필드 목록은 [`services.yaml`](https://github.com/hyungyunlim/immich-ha-sa/blob/main/custom_components/immich_frame/services.yaml)에 있습니다.
+셀렉터를 포함한 전체 필드 목록은 [`services.yaml`](https://github.com/hyungyunlim/immich-ha-sa/blob/main/custom_components/immich_frame_controller/services.yaml)에 있습니다.
 
 ### 프로필별 Custom CSS
 
@@ -136,7 +136,7 @@ immich-kiosk에 마운트한 `custom.css`에 대응하는 규칙을 추가하고
 자동화나 스크립트에서도 같은 값을 설정할 수 있습니다.
 
 ```yaml
-service: immich_frame.set_renderer_options
+service: immich_frame_controller.set_renderer_options
 data:
   customCssClass: art-gallery night-mode
 ```
@@ -163,7 +163,7 @@ trigger:
   - platform: time
     at: "07:00:00"
 action:
-  - service: immich_frame.set_profile
+  - service: immich_frame_controller.set_profile
     data:
       profile_id: morning
 ```
@@ -179,10 +179,10 @@ condition:
   - condition: time
     weekday: [sat, sun]
 action:
-  - service: immich_frame.set_album
+  - service: immich_frame_controller.set_album
     data:
       album_names: ["Family"]
-  - service: immich_frame.set_renderer_options
+  - service: immich_frame_controller.set_renderer_options
     data:
       filterDate: last-30-days
       albumOrder: newest

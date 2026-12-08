@@ -27,7 +27,7 @@ https://frame.example.com/kiosk/...
 해당 프레임의 네트워크 모드를 `external`(또는 `auto` 유지)로 설정해 컨트롤러가 공개 프록시 URL을 내보내게 합니다 — **Network Mode** select 엔티티 또는:
 
 ```yaml
-service: immich_frame.set_network_mode
+service: immich_frame_controller.set_network_mode
 data:
   device_id: lenovo
   network_mode: external

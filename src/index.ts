@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { hostname } from 'node:os';
 import { ControllerAuthManager } from './auth.js';
 import { loadConfig } from './config.js';
+import { DISCOVERY_SERVICE, offerController } from './discovery.js';
 import { createServer } from './server.js';
 import { JsonStore } from './store.js';
 
@@ -30,20 +31,20 @@ await offerToHomeAssistant();
 async function offerToHomeAssistant(): Promise<void> {
   const supervisorToken = process.env.SUPERVISOR_TOKEN;
   if (!supervisorToken) return;
+  // A token from an earlier start with no service on record: 0.1.124 or older offered it
+  // under the integration's old domain.
+  const withdrawLegacy = store.getDiscoveryToken() !== undefined && store.getDiscoveryService() === undefined;
   const apiToken = auth.ensureDiscoveryToken();
   if (!apiToken) return;
   try {
-    const response = await fetch('http://supervisor/discovery', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${supervisorToken}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        service: 'immich_frame',
-        // The add-on hostname resolves from Home Assistant on the internal
-        // network, whatever host port (if any) the user maps.
-        config: { url: `http://${hostname()}:${config.port}`, api_token: apiToken },
-      }),
+    await offerController({
+      supervisorToken,
+      withdrawLegacy,
+      // The add-on hostname resolves from Home Assistant on the internal
+      // network, whatever host port (if any) the user maps.
+      offer: { url: `http://${hostname()}:${config.port}`, api_token: apiToken },
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+    store.setDiscoveryService(DISCOVERY_SERVICE);
     server.log.info('Offered the controller to Home Assistant through Supervisor discovery');
   } catch (error) {
     server.log.warn({ err: error }, 'Supervisor discovery failed; pair Home Assistant with a code instead');

@@ -24,7 +24,7 @@ HACS는 최신 GitHub 릴리스 태그 버전을 설치합니다. 업데이트�
 재시작 후 **설정 → 기기 및 서비스**에 **발견됨: Immich Frame Controller**가 표시됩니다. **구성**을 누르고 확인한 뒤 액자를 고르면 됩니다. URL도 [페어링 코드](./pairing)도 필요 없습니다.
 :::
 
-[![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame)
+[![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame_controller)
 
 또는 **설정 → 기기 및 서비스 → 통합구성요소 추가 → Immich Frame Controller**로 이동해 다음을 입력합니다:
 
@@ -39,12 +39,46 @@ HACS는 최신 GitHub 릴리스 태그 버전을 설치합니다. 업데이트�
 
 프레임 디바이스 ID마다 통합을 한 번씩 추가합니다. 같은 디바이스 ID의 엔티티는 하나의 Home Assistant 디바이스 페이지로 묶이므로 `lenovo`, `kitchen`, `office`를 각각 독립적으로 제어할 수 있습니다. 디바이스 자체는 [컨트롤러 콘솔](./controller-setup#디바이스-관리)에서 생성합니다.
 
+## 0.1.124 이하에서 업데이트
+
+0.1.125에서 통합 이름이 `immich_frame`에서 `immich_frame_controller`로, 폴더가 `custom_components/immich_frame_controller`로 바뀌었습니다. [ImmichFrame 통합](https://github.com/mpross512/ha-immich-frame)이 예전 이름을 쓰고 있고 Home Assistant는 이름 하나에 통합 하나만 둘 수 있어서, 두 통합을 함께 설치할 수 없었습니다 ([#2](https://github.com/hyungyunlim/immich-ha-sa/issues/2)).
+
+예전 이름으로 설정한 액자는 새로 추가하지 않고 옮깁니다. 옮긴 액자는 기기와 엔티티가 그대로이고, 엔티티 ID, 이름, 구역, 기록도 유지됩니다.
+
+### HACS
+
+1. HACS에서 통합을 업데이트하고, 애드온도 업데이트한 뒤 Home Assistant를 재시작합니다. HACS는 예전 폴더를 그대로 두므로, 다음 단계를 마칠 때까지 액자는 0.1.124로 계속 동작합니다.
+2. **설정 → 기기 및 서비스**에서 발견된 **Immich Frame Controller**의 **구성**을 누릅니다. 옮길 액자 목록이 나오면 제출합니다. 애드온을 쓰지 않으면 발견 항목이 없습니다. **통합구성요소 추가** 목록에는 예전 통합도 같은 이름으로 남아 있으므로, 대신 아래 버튼으로 시작하세요.
+
+   [![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame_controller)
+3. Home Assistant를 재시작합니다.
+
+옮기는 과정에서 예전 `custom_components/immich_frame` 폴더도 삭제합니다. 그 폴더에 다른 통합이 들어 있으면 건드리지 않습니다.
+
+### Home Assistant Marketplace
+
+Marketplace는 이름이 바뀐 통합을 따라가지 못합니다. 저장소의 *도메인이 immich_frame에서 immich_frame_controller로 바뀌었으니 제거 후 다시 설치하라*고 알리고, 설정된 액자가 있으면 제거도 거부합니다.
+
+1. **설정 → 기기 및 서비스 → Immich Frame Controller**에서 액자를 하나씩 삭제합니다.
+2. Marketplace에서 통합을 제거하고 다시 설치한 뒤 Home Assistant를 재시작합니다.
+3. [3단계](#_3-통합-추가)대로 액자를 다시 추가합니다.
+
+엔티티는 기본 엔티티 ID로 다시 만들어집니다. 직접 바꾼 엔티티 ID, 이름, 구역은 다시 설정해야 합니다.
+
+그대로 유지하려면 [릴리스의 소스 압축 파일](https://github.com/hyungyunlim/immich-ha-sa/releases/latest)에서 `custom_components/immich_frame_controller`를 `/config/custom_components`에 직접 복사하고 재시작합니다. HACS 절차의 2단계처럼 액자를 옮긴 다음, Marketplace에서 통합을 제거하고 다시 설치합니다.
+
+### 업데이트 후
+
+- 액션 이름은 `immich_frame_controller.*`입니다. 예전 `immich_frame.*` 이름도 당분간 동작하며, 쓸 때마다 바꿔야 할 액션을 알려 주는 수리 항목이 생깁니다. 다른 통합이 `immich_frame`으로 설치되어 있으면 예전 이름은 동작하지 않습니다.
+- YAML을 쓴다면 `immich_frame:` 키를 `immich_frame_controller:`로 바꿉니다.
+- 미디어 브라우저에서 저장해 둔 액자 마이크(`media-source://immich_frame/...`)는 다시 골라야 합니다.
+
 ## YAML 설정 (고급)
 
 관리형 배포에서는 YAML 설정도 지원합니다:
 
 ```yaml
-immich_frame:
+immich_frame_controller:
   controller_url: http://<controller-host>:8082
   api_token: !secret immich_frame_controller_token
   device_id: lenovo

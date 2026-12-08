@@ -6,8 +6,8 @@ const root = process.cwd();
 
 describe('Home Assistant integration files', () => {
   it('shows an explicit no-filter state for the album select entity', () => {
-    const source = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
-    const textSource = readFileSync(join(root, 'custom_components/immich_frame/text.py'), 'utf8');
+    const source = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
+    const textSource = readFileSync(join(root, 'custom_components/immich_frame_controller/text.py'), 'utf8');
 
     expect(source).toContain('ALBUM_OPTION_NO_FILTER = "No Album Filter"');
     expect(source).toContain('ALBUM_OPTION_ALL_PHOTOS_LEGACY = "All Photos"');
@@ -19,7 +19,7 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes image fit as a Home Assistant select entity', () => {
-    const source = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
+    const source = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
 
     expect(source).toContain('"image_fit"');
     expect(source).toContain('"Image Fit"');
@@ -28,7 +28,7 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes album order as a Home Assistant select entity', () => {
-    const source = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
+    const source = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
 
     expect(source).toContain('"album_order"');
     expect(source).toContain('"Album Order"');
@@ -37,10 +37,10 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes weather detail overrides as Home Assistant select entities and services', () => {
-    const selectSource = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
-    const initSource = readFileSync(join(root, 'custom_components/immich_frame/__init__.py'), 'utf8');
-    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame/services.yaml'), 'utf8');
-    const profileSource = readFileSync(join(root, 'custom_components/immich_frame/profile_helpers.py'), 'utf8');
+    const selectSource = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
+    const initSource = readFileSync(join(root, 'custom_components/immich_frame_controller/__init__.py'), 'utf8');
+    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame_controller/services.yaml'), 'utf8');
+    const profileSource = readFileSync(join(root, 'custom_components/immich_frame_controller/profile_helpers.py'), 'utf8');
 
     expect(selectSource).toContain('WEATHER_OVERRIDE_OPTIONS');
     expect(selectSource).toContain('"Weather Forecast"');
@@ -62,15 +62,15 @@ describe('Home Assistant integration files', () => {
   });
 
   it('refreshes right after a command button press, at most once a second', () => {
-    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
-    const coordinatorSource = readFileSync(join(root, 'custom_components/immich_frame/coordinator.py'), 'utf8');
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
+    const coordinatorSource = readFileSync(join(root, 'custom_components/immich_frame_controller/coordinator.py'), 'utf8');
 
     expect(buttonSource).toMatch(/send_command\(self\._command\)\n(?:\s*#.*\n)*\s*await self\.coordinator\.async_request_refresh\(\)/);
     expect(coordinatorSource).toContain('request_refresh_debouncer=Debouncer(hass, LOGGER, cooldown=1, immediate=True)');
   });
 
   it('does not expose the unreliable FreeKiosk D-pad up command button', () => {
-    const source = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
+    const source = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
 
     expect(source).not.toContain('"dpad_up"');
     expect(source).not.toContain('"D-pad Up"');
@@ -78,8 +78,8 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes kiosk video mute as a stateful switch and a regular press button', () => {
-    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
-    const switchSource = readFileSync(join(root, 'custom_components/immich_frame/switch.py'), 'utf8');
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
+    const switchSource = readFileSync(join(root, 'custom_components/immich_frame_controller/switch.py'), 'utf8');
 
     expect(buttonSource).toContain('"kiosk_video_mute"');
     expect(buttonSource).toContain('"Kiosk Video Mute"');
@@ -90,14 +90,14 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes FreeKiosk screen and audio status controls', () => {
-    const initSource = readFileSync(join(root, 'custom_components/immich_frame/__init__.py'), 'utf8');
-    const binarySensorSource = readFileSync(join(root, 'custom_components/immich_frame/binary_sensor.py'), 'utf8');
-    const lightSource = readFileSync(join(root, 'custom_components/immich_frame/light.py'), 'utf8');
-    const mediaPlayerSource = readFileSync(join(root, 'custom_components/immich_frame/media_player.py'), 'utf8');
-    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
-    const switchSource = readFileSync(join(root, 'custom_components/immich_frame/switch.py'), 'utf8');
-    const remoteStatusSource = readFileSync(join(root, 'custom_components/immich_frame/remote_status.py'), 'utf8');
-    const numberSource = readFileSync(join(root, 'custom_components/immich_frame/number.py'), 'utf8');
+    const initSource = readFileSync(join(root, 'custom_components/immich_frame_controller/__init__.py'), 'utf8');
+    const binarySensorSource = readFileSync(join(root, 'custom_components/immich_frame_controller/binary_sensor.py'), 'utf8');
+    const lightSource = readFileSync(join(root, 'custom_components/immich_frame_controller/light.py'), 'utf8');
+    const mediaPlayerSource = readFileSync(join(root, 'custom_components/immich_frame_controller/media_player.py'), 'utf8');
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
+    const switchSource = readFileSync(join(root, 'custom_components/immich_frame_controller/switch.py'), 'utf8');
+    const remoteStatusSource = readFileSync(join(root, 'custom_components/immich_frame_controller/remote_status.py'), 'utf8');
+    const numberSource = readFileSync(join(root, 'custom_components/immich_frame_controller/number.py'), 'utf8');
 
     expect(initSource).toContain('Platform.LIGHT');
     expect(initSource).toContain('Platform.MEDIA_PLAYER');
@@ -151,8 +151,8 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes friendly media content and orientation controls', () => {
-    const selectSource = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
-    const numberSource = readFileSync(join(root, 'custom_components/immich_frame/number.py'), 'utf8');
+    const selectSource = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
+    const numberSource = readFileSync(join(root, 'custom_components/immich_frame_controller/number.py'), 'utf8');
 
     expect(selectSource).toContain('Frame Media Content');
     expect(selectSource).toContain('"Images + Videos"');
@@ -166,10 +166,10 @@ describe('Home Assistant integration files', () => {
 
   it('exposes custom CSS class state through Home Assistant and profiles', () => {
     // Given
-    const textSource = readFileSync(join(root, 'custom_components/immich_frame/text.py'), 'utf8');
-    const initSource = readFileSync(join(root, 'custom_components/immich_frame/__init__.py'), 'utf8');
-    const profileSource = readFileSync(join(root, 'custom_components/immich_frame/profile_helpers.py'), 'utf8');
-    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame/services.yaml'), 'utf8');
+    const textSource = readFileSync(join(root, 'custom_components/immich_frame_controller/text.py'), 'utf8');
+    const initSource = readFileSync(join(root, 'custom_components/immich_frame_controller/__init__.py'), 'utf8');
+    const profileSource = readFileSync(join(root, 'custom_components/immich_frame_controller/profile_helpers.py'), 'utf8');
+    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame_controller/services.yaml'), 'utf8');
 
     // When / Then
     expect(textSource).toContain('"custom_css_class"');
@@ -183,7 +183,7 @@ describe('Home Assistant integration files', () => {
 
   it('registers the FreeKiosk accelerometer orientation binary sensor', () => {
     // Given
-    const source = readFileSync(join(root, 'custom_components/immich_frame/binary_sensor.py'), 'utf8');
+    const source = readFileSync(join(root, 'custom_components/immich_frame_controller/binary_sensor.py'), 'utf8');
 
     // When / Then
     expect(source).toContain('ImmichFrameRemoteOrientationAxisBinarySensor(coordinator)');
@@ -192,9 +192,9 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes image description scroll controls and services', () => {
-    const initSource = readFileSync(join(root, 'custom_components/immich_frame/__init__.py'), 'utf8');
-    const numberSource = readFileSync(join(root, 'custom_components/immich_frame/number.py'), 'utf8');
-    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame/services.yaml'), 'utf8');
+    const initSource = readFileSync(join(root, 'custom_components/immich_frame_controller/__init__.py'), 'utf8');
+    const numberSource = readFileSync(join(root, 'custom_components/immich_frame_controller/number.py'), 'utf8');
+    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame_controller/services.yaml'), 'utf8');
 
     expect(numberSource).toContain('"image_description_scroll_duration"');
     expect(numberSource).toContain('"imageDescriptionScrollDuration"');
@@ -223,12 +223,12 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes person filter controls and services', () => {
-    const selectSource = readFileSync(join(root, 'custom_components/immich_frame/select.py'), 'utf8');
-    const sensorSource = readFileSync(join(root, 'custom_components/immich_frame/sensor.py'), 'utf8');
-    const textSource = readFileSync(join(root, 'custom_components/immich_frame/text.py'), 'utf8');
-    const switchSource = readFileSync(join(root, 'custom_components/immich_frame/switch.py'), 'utf8');
-    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
-    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame/services.yaml'), 'utf8');
+    const selectSource = readFileSync(join(root, 'custom_components/immich_frame_controller/select.py'), 'utf8');
+    const sensorSource = readFileSync(join(root, 'custom_components/immich_frame_controller/sensor.py'), 'utf8');
+    const textSource = readFileSync(join(root, 'custom_components/immich_frame_controller/text.py'), 'utf8');
+    const switchSource = readFileSync(join(root, 'custom_components/immich_frame_controller/switch.py'), 'utf8');
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
+    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame_controller/services.yaml'), 'utf8');
 
     expect(selectSource).toContain('Frame Person');
     expect(selectSource).toContain('PERSON_OPTION_NO_FILTER = "No Person Filter"');
@@ -247,12 +247,12 @@ describe('Home Assistant integration files', () => {
   });
 
   it('exposes profile save and delete controls', () => {
-    const apiSource = readFileSync(join(root, 'custom_components/immich_frame/api.py'), 'utf8');
-    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame/button.py'), 'utf8');
-    const constSource = readFileSync(join(root, 'custom_components/immich_frame/const.py'), 'utf8');
-    const initSource = readFileSync(join(root, 'custom_components/immich_frame/__init__.py'), 'utf8');
-    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame/services.yaml'), 'utf8');
-    const textSource = readFileSync(join(root, 'custom_components/immich_frame/text.py'), 'utf8');
+    const apiSource = readFileSync(join(root, 'custom_components/immich_frame_controller/api.py'), 'utf8');
+    const buttonSource = readFileSync(join(root, 'custom_components/immich_frame_controller/button.py'), 'utf8');
+    const constSource = readFileSync(join(root, 'custom_components/immich_frame_controller/const.py'), 'utf8');
+    const initSource = readFileSync(join(root, 'custom_components/immich_frame_controller/__init__.py'), 'utf8');
+    const servicesSource = readFileSync(join(root, 'custom_components/immich_frame_controller/services.yaml'), 'utf8');
+    const textSource = readFileSync(join(root, 'custom_components/immich_frame_controller/text.py'), 'utf8');
 
     expect(apiSource).toContain('upsert_profile');
     expect(apiSource).toContain('delete_profile');

@@ -50,7 +50,7 @@ The controller separates URLs the **services** can reach from URLs the **frame b
 | `local_public_controller_url`, `local_public_kiosk_url` | URLs the frame browser uses on the LAN |
 | `external_public_controller_url`, `external_public_kiosk_url` | URLs the frame browser uses through a [tunnel](./remote-frames) |
 
-Each frame has a network mode — set from Home Assistant (`Network Mode` select or the `immich_frame.set_network_mode` service):
+Each frame has a network mode — set from Home Assistant (`Network Mode` select or the `immich_frame_controller.set_network_mode` service):
 
 - **`local`** — emit LAN controller proxy URLs
 - **`external`** — emit public (tunnel) controller proxy URLs
@@ -62,8 +62,8 @@ Album and person options shown in Home Assistant come from the controller cache:
 
 - The integration reads the cache every 30 seconds.
 - The controller refreshes it from Immich every `album_refresh_interval_seconds` (default 900; `0` disables automatic refresh).
-- Use the **Refresh Albums** / **Refresh People** buttons or the `immich_frame.refresh_albums` / `immich_frame.refresh_people` services to force an immediate refresh — for example right after creating a new album in Immich.
+- Use the **Refresh Albums** / **Refresh People** buttons or the `immich_frame_controller.refresh_albums` / `immich_frame_controller.refresh_people` services to force an immediate refresh — for example right after creating a new album in Immich.
 
 ## Sleep and display care
 
-Sleep settings are exposed as `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, and `disableSleep`, applied to immich-kiosk as URL query overrides. Burn-in protection (`burnInInterval`, `burnInDuration`, `burnInOpacity`) is available the same way. Control them through Home Assistant entities or the `immich_frame.set_renderer_options` service.
+Sleep settings are exposed as `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, and `disableSleep`, applied to immich-kiosk as URL query overrides. Burn-in protection (`burnInInterval`, `burnInDuration`, `burnInOpacity`) is available the same way. Control them through Home Assistant entities or the `immich_frame_controller.set_renderer_options` service.

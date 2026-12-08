@@ -1,6 +1,6 @@
 # Entities & Services
 
-Each frame device gets a Home Assistant device page with entities for everything the controller can change, plus a set of `immich_frame.*` services for automations.
+Each frame device gets a Home Assistant device page with entities for everything the controller can change, plus a set of `immich_frame_controller.*` services for automations.
 
 ## Entity highlights
 
@@ -28,16 +28,16 @@ All services accept an optional `device_id` (defaults to the configured device).
 
 | Service | Key fields |
 | --- | --- |
-| `immich_frame.set_album` | `album_id`, `album_ids`, `album_name`, `album_names` |
-| `immich_frame.set_people` | `person_id`, `person_ids`, `person_name`, `person_names` |
-| `immich_frame.set_profile` | `profile_id` (required) |
-| `immich_frame.save_profile` | `name`, `profile_id`, `overwrite` (default `true`) |
-| `immich_frame.delete_profile` | `profile_id` |
-| `immich_frame.refresh_albums` | — |
-| `immich_frame.refresh_people` | — |
-| `immich_frame.set_renderer_options` | See below |
-| `immich_frame.set_network_mode` | `network_mode`: `auto` / `local` / `external` (required) |
-| `immich_frame.show_notice` | `message` (required), `duration` (minutes); shows on every frame unless `device_id` is set. See [Family Notices](./notices) |
+| `immich_frame_controller.set_album` | `album_id`, `album_ids`, `album_name`, `album_names` |
+| `immich_frame_controller.set_people` | `person_id`, `person_ids`, `person_name`, `person_names` |
+| `immich_frame_controller.set_profile` | `profile_id` (required) |
+| `immich_frame_controller.save_profile` | `name`, `profile_id`, `overwrite` (default `true`) |
+| `immich_frame_controller.delete_profile` | `profile_id` |
+| `immich_frame_controller.refresh_albums` | — |
+| `immich_frame_controller.refresh_people` | — |
+| `immich_frame_controller.set_renderer_options` | See below |
+| `immich_frame_controller.set_network_mode` | `network_mode`: `auto` / `local` / `external` (required) |
+| `immich_frame_controller.show_notice` | `message` (required), `duration` (minutes); shows on every frame unless `device_id` is set. See [Family Notices](./notices) |
 
 ### Saving profiles
 
@@ -52,10 +52,10 @@ The saved snapshot includes:
 
 It does not save hardware-only state such as the current device brightness, volume, screen power, battery, or motion status.
 
-To create a new profile from the current settings, call `immich_frame.save_profile` with a name:
+To create a new profile from the current settings, call `immich_frame_controller.save_profile` with a name:
 
 ```yaml
-service: immich_frame.save_profile
+service: immich_frame_controller.save_profile
 data:
   name: Morning
   profile_id: morning
@@ -76,13 +76,13 @@ The **Save Profile** button cannot ask for a name at press time. If **Profile Na
 To update an existing profile, load it first, change the settings, then save it again with the same `profile_id`:
 
 ```yaml
-service: immich_frame.set_profile
+service: immich_frame_controller.set_profile
 data:
   profile_id: morning
 ```
 
 ```yaml
-service: immich_frame.set_renderer_options
+service: immich_frame_controller.set_renderer_options
 data:
   durationSeconds: 45
   showWeather: true
@@ -90,7 +90,7 @@ data:
 ```
 
 ```yaml
-service: immich_frame.save_profile
+service: immich_frame_controller.save_profile
 data:
   profile_id: morning
   overwrite: true
@@ -110,7 +110,7 @@ One service covers all renderer overrides. Field groups:
 - **Kiosk UI**: `disableNavigation`, `hideCursor`, `showProgressBar`, `progressBarPosition`
 - **Display care**: `burnInInterval`, `burnInDuration`, `burnInOpacity`, `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, `disableSleep`
 
-The full field list with selectors lives in [`services.yaml`](https://github.com/hyungyunlim/immich-ha-sa/blob/main/custom_components/immich_frame/services.yaml).
+The full field list with selectors lives in [`services.yaml`](https://github.com/hyungyunlim/immich-ha-sa/blob/main/custom_components/immich_frame_controller/services.yaml).
 
 ### Per-profile custom CSS
 
@@ -136,7 +136,7 @@ Add a matching rule to the `custom.css` file mounted into immich-kiosk, then res
 You can set the same value from an automation or script:
 
 ```yaml
-service: immich_frame.set_renderer_options
+service: immich_frame_controller.set_renderer_options
 data:
   customCssClass: art-gallery night-mode
 ```
@@ -163,7 +163,7 @@ trigger:
   - platform: time
     at: "07:00:00"
 action:
-  - service: immich_frame.set_profile
+  - service: immich_frame_controller.set_profile
     data:
       profile_id: morning
 ```
@@ -179,10 +179,10 @@ condition:
   - condition: time
     weekday: [sat, sun]
 action:
-  - service: immich_frame.set_album
+  - service: immich_frame_controller.set_album
     data:
       album_names: ["Family"]
-  - service: immich_frame.set_renderer_options
+  - service: immich_frame_controller.set_renderer_options
     data:
       filterDate: last-30-days
       albumOrder: newest

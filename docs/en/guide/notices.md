@@ -43,10 +43,10 @@ Rain comes before the notices and takes turns with them. Changes reach the frame
 
 ## From automations
 
-`immich_frame.show_notice` posts a notice from an automation or script:
+`immich_frame_controller.show_notice` posts a notice from an automation or script:
 
 ```yaml
-action: immich_frame.show_notice
+action: immich_frame_controller.show_notice
 data:
   message: "🧺 The laundry is done"
   duration: 60        # minutes; leave out to keep it until deleted

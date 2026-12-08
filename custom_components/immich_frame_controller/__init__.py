@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 import logging
 
@@ -12,7 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
-from homeassistant.helpers import aiohttp_client, config_validation as cv
+from homeassistant.helpers import aiohttp_client, config_validation as cv, issue_registry as ir
 from homeassistant.util import dt as dt_util
 
 from .api import ImmichFrameApiError, ImmichFrameClient, TelemetryStreamUnsupported
@@ -25,6 +26,7 @@ from .const import (
     DATA_HTTP_REGISTERED,
     DEFAULT_DEVICE_ID,
     DOMAIN,
+    LEGACY_DOMAIN,
     SERVICE_REFRESH_ALBUMS,
     SERVICE_REFRESH_PEOPLE,
     SERVICE_DELETE_PROFILE,
@@ -37,6 +39,7 @@ from .const import (
     SERVICE_SHOW_NOTICE,
 )
 from .coordinator import ImmichFrameCoordinator
+from .legacy import async_adopt_legacy_entry, async_legacy_domain_is_free
 from .panel import async_register_panel, controller_client
 from .media_source import ImmichFrameMicStreamView
 from .profile_helpers import (
@@ -81,7 +84,7 @@ CONFIG_SCHEMA = vol.Schema(
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.data.setdefault(DOMAIN, {})
-    _register_services(hass)
+    _register_services(hass, await async_legacy_domain_is_free(hass))
 
     conf = config.get(DOMAIN)
     if conf:
@@ -101,6 +104,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    # A frame moved from the old domain keeps its device and entities; before the platforms load
+    await async_adopt_legacy_entry(hass, entry)
+
     session = aiohttp_client.async_get_clientsession(hass)
     client = ImmichFrameClient(
         session,
@@ -172,9 +178,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return unload_ok
 
 
-def _register_services(hass: HomeAssistant) -> None:
+def _register_services(hass: HomeAssistant, legacy_actions: bool) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_SET_ALBUM):
         return
+
+    def register(name: str, handler: Callable[[ServiceCall], Awaitable[None]], schema: vol.Schema) -> None:
+        hass.services.async_register(DOMAIN, name, handler, schema=schema)
+        if legacy_actions:
+            # ponytail: automations written for immich_frame.* keep working; drop with the next breaking release
+            hass.services.async_register(LEGACY_DOMAIN, name, _legacy_action(hass, handler), schema=schema)
 
     async def set_album(call: ServiceCall) -> None:
         client, coordinator = _runtime_for_call(hass, call)
@@ -270,8 +282,7 @@ def _register_services(hass: HomeAssistant) -> None:
         await client.update_frame_state({"networkMode": call.data["network_mode"]})
         await coordinator.async_request_refresh()
 
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SET_ALBUM,
         set_album,
         schema=vol.Schema(
@@ -284,14 +295,12 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SET_PROFILE,
         set_profile,
         schema=vol.Schema({vol.Optional(CONF_DEVICE_ID): cv.string, "profile_id": cv.string}),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SAVE_PROFILE,
         save_profile,
         schema=vol.Schema(
@@ -303,8 +312,7 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_DELETE_PROFILE,
         delete_profile,
         schema=vol.Schema(
@@ -314,8 +322,7 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SET_PEOPLE,
         set_people,
         schema=vol.Schema(
@@ -328,20 +335,17 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_REFRESH_ALBUMS,
         refresh_albums,
         schema=vol.Schema({vol.Optional(CONF_DEVICE_ID): cv.string}),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_REFRESH_PEOPLE,
         refresh_people,
         schema=vol.Schema({vol.Optional(CONF_DEVICE_ID): cv.string}),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SET_RENDERER_OPTIONS,
         set_renderer_options,
         schema=vol.Schema(
@@ -426,8 +430,7 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SET_NETWORK_MODE,
         set_network_mode,
         schema=vol.Schema(
@@ -451,8 +454,7 @@ def _register_services(hass: HomeAssistant) -> None:
         except ImmichFrameApiError as err:
             raise HomeAssistantError(err.message) from err
 
-    hass.services.async_register(
-        DOMAIN,
+    register(
         SERVICE_SHOW_NOTICE,
         show_notice,
         schema=vol.Schema(
@@ -463,6 +465,30 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
+
+
+def _legacy_action(
+    hass: HomeAssistant,
+    handler: Callable[[ServiceCall], Awaitable[None]],
+) -> Callable[[ServiceCall], Awaitable[None]]:
+    """The same action under the domain before 0.1.125, with a repair issue that asks to rename it."""
+
+    async def call_legacy(call: ServiceCall) -> None:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            f"legacy_action_{call.service}",
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="legacy_action",
+            translation_placeholders={
+                "old": f"{LEGACY_DOMAIN}.{call.service}",
+                "new": f"{DOMAIN}.{call.service}",
+            },
+        )
+        await handler(call)
+
+    return call_legacy
 
 
 def _runtime_for_call(

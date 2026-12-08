@@ -13,7 +13,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from homeassistant.components import panel_custom
+from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -25,8 +25,9 @@ from .api import ImmichFrameApiError, ImmichFrameClient
 from .const import DATA_AGENDA, DOMAIN
 from .media_source import coordinators, frame_name
 
-API_PATH = "/api/immich_frame"
-STATIC_PATH = "/immich_frame_static"
+API_PATH = f"/api/{DOMAIN}"
+STATIC_PATH = f"/{DOMAIN}_static"
+PANEL_URL_PATH = "immich-frame"
 
 
 async def async_register_panel(hass: HomeAssistant) -> None:
@@ -40,10 +41,13 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         [StaticPathConfig(STATIC_PATH, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     version = (await async_get_integration(hass, DOMAIN)).version
+    # Until a restart, the integration under its old domain may still hold the panel
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
     await panel_custom.async_register_panel(
         hass,
-        frontend_url_path="immich-frame",
-        webcomponent_name="immich-frame-panel",
+        frontend_url_path=PANEL_URL_PATH,
+        # Not the old "immich-frame-panel": an open browser tab still has that element defined
+        webcomponent_name="immich-frame-controller-panel",
         sidebar_title="Frames",
         sidebar_icon="mdi:image-frame",
         module_url=f"{STATIC_PATH}/panel.js?v={version}",
@@ -68,7 +72,7 @@ class ImmichFrameFramesView(HomeAssistantView):
     """Every frame, with what its Frame Mic supports."""
 
     url = f"{API_PATH}/frames"
-    name = "api:immich_frame:frames"
+    name = f"api:{DOMAIN}:frames"
     requires_auth = True
 
     async def get(self, request: web.Request) -> web.Response:
@@ -97,7 +101,7 @@ class ImmichFrameCallView(HomeAssistantView):
     """GET returns the ICE servers for a call, POST {sdp} starts it, DELETE hangs up."""
 
     url = f"{API_PATH}/call/{{entry_id}}"
-    name = "api:immich_frame:call"
+    name = f"api:{DOMAIN}:call"
     requires_auth = True
 
     async def get(self, request: web.Request, entry_id: str) -> web.Response:
@@ -138,7 +142,7 @@ class ImmichFrameNoticeView(HomeAssistantView):
 
     url = f"{API_PATH}/notices"
     extra_urls = [f"{API_PATH}/notices/{{notice_id}}"]
-    name = "api:immich_frame:notices"
+    name = f"api:{DOMAIN}:notices"
     requires_auth = True
 
     async def get(self, request: web.Request, notice_id: str | None = None) -> web.Response:
@@ -194,7 +198,7 @@ class ImmichFrameAgendaView(HomeAssistantView):
     """GET returns each frame's agenda settings and events; POST {device_id, calendars, days, widget, rain} saves one frame."""
 
     url = f"{API_PATH}/agenda"
-    name = "api:immich_frame:agenda"
+    name = f"api:{DOMAIN}:agenda"
     requires_auth = True
 
     def _state(self, agenda: AgendaManager) -> web.Response:

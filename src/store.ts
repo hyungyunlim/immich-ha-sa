@@ -146,6 +146,10 @@ export class JsonStore {
     return this.data.auth.discoveryToken;
   }
 
+  getDiscoveryService(): string | undefined {
+    return this.data.auth.discoveryService;
+  }
+
   /** Notices that have not expired, oldest first. */
   getNotices(): FrameNotice[] {
     const now = Date.now();
@@ -239,6 +243,12 @@ export class JsonStore {
 
   setDiscoveryToken(token: string): void {
     this.data.auth.discoveryToken = token;
+    this.save();
+  }
+
+  setDiscoveryService(service: string): void {
+    if (this.data.auth.discoveryService === service) return;
+    this.data.auth.discoveryService = service;
     this.save();
   }
 
@@ -382,6 +392,7 @@ export class JsonStore {
         },
         pairing: data.auth?.pairing,
         discoveryToken: data.auth?.discoveryToken,
+        discoveryService: data.auth?.discoveryService,
       },
     };
   }

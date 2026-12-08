@@ -93,9 +93,11 @@ The add-on exposes container port `8080` as host port `8082` by default. If you 
 1. Click the badge above, or add the repository manually: open HACS, go to custom repositories, add `https://github.com/hyungyunlim/immich-ha-sa` with category `Integration`.
 2. Download `Immich Frame Controller`.
 3. Restart Home Assistant.
+
+   Updating from 0.1.124 or older? The integration was renamed from `immich_frame` to `immich_frame_controller`; see [Updating from 0.1.124 or older](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older).
 4. Add the integration:
 
-   [![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame)
+   [![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame_controller)
 
    Or go to Settings -> Devices & services -> Add integration -> `Immich Frame Controller`.
 5. Enter:
@@ -181,7 +183,7 @@ https://frame.example.com/kiosk/...
 
 ## Using the Integration
 
-Album options shown in Home Assistant come from the controller cache. The integration reads that cache every 30 seconds, while the controller refreshes it from Immich every `album_refresh_interval_seconds` seconds. Use the `Refresh Albums` button or `immich_frame.refresh_albums` service when a newly created Immich album needs to appear immediately. When no album filter is active, the Album select shows `No Album Filter`; choose it before selecting a person when you want person-only source selection. For multiple selected albums, use the Albums text entity or service fields.
+Album options shown in Home Assistant come from the controller cache. The integration reads that cache every 30 seconds, while the controller refreshes it from Immich every `album_refresh_interval_seconds` seconds. Use the `Refresh Albums` button or `immich_frame_controller.refresh_albums` service when a newly created Immich album needs to appear immediately. When no album filter is active, the Album select shows `No Album Filter`; choose it before selecting a person when you want person-only source selection. For multiple selected albums, use the Albums text entity or service fields.
 
 For date-based photo selection, use `Date Filter Preset` for common ranges, or `Filter Start Date` / `Filter End Date` for a custom date picker range. The raw `Date Filter` text entity remains available for advanced immich-kiosk values such as `last-30-days` or `2021-01-01_to_today`. Use `Newest Filter` to limit the current album/source to the newest N assets; `0` disables it. Use `Album Order` to choose the immich-kiosk album order: `random`, `newest`, or `oldest`.
 
@@ -196,16 +198,16 @@ Each FreeKiosk frame also gets a **Frame Speaker** media player (play media-brow
 Provided services:
 
 ```yaml
-immich_frame.set_album
-immich_frame.set_people
-immich_frame.set_profile
-immich_frame.save_profile
-immich_frame.delete_profile
-immich_frame.refresh_albums
-immich_frame.refresh_people
-immich_frame.set_renderer_options
-immich_frame.set_network_mode
-immich_frame.show_notice
+immich_frame_controller.set_album
+immich_frame_controller.set_people
+immich_frame_controller.set_profile
+immich_frame_controller.save_profile
+immich_frame_controller.delete_profile
+immich_frame_controller.refresh_albums
+immich_frame_controller.refresh_people
+immich_frame_controller.set_renderer_options
+immich_frame_controller.set_network_mode
+immich_frame_controller.show_notice
 ```
 
 Example automation:
@@ -216,7 +218,7 @@ trigger:
   - platform: time
     at: "07:00:00"
 action:
-  - service: immich_frame.set_profile
+  - service: immich_frame_controller.set_profile
     data:
       profile_id: morning
 ```
@@ -228,7 +230,7 @@ When the pairing flow succeeds, Home Assistant stores the issued controller API 
 YAML import remains supported for controlled deployments:
 
 ```yaml
-immich_frame:
+immich_frame_controller:
   controller_url: http://<controller-host>:<controller-host-port>
   api_token: !secret immich_frame_controller_token
   device_id: lenovo

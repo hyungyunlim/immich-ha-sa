@@ -48,7 +48,7 @@ Immich
 - Display brightness, volume, and screen power through the [FreeKiosk REST API](./freekiosk)
 - Audio on the frame: media and `tts.speak` on the Frame Speaker, and listening through the frame microphone with the [Frame Mic app](./speaker-mic)
 - Two-way calls from the **Frames** sidebar panel, also from outside the home with an optional [Cloudflare TURN key](./speaker-mic#calls-from-outside)
-- [Family notices and calendar events](./notices) on the frames, as a small pill or a month-calendar widget, plus the `immich_frame.show_notice` service for automations
+- [Family notices and calendar events](./notices) on the frames, as a small pill or a month-calendar widget, plus the `immich_frame_controller.show_notice` service for automations
 
 ## Security model
 

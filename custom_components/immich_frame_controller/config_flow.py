@@ -19,6 +19,7 @@ from .const import (
     DEFAULT_DEVICE_ID,
     DOMAIN,
 )
+from .legacy import CONF_LEGACY_ENTRY_ID, async_move_legacy_entries, legacy_entries
 
 if TYPE_CHECKING:
     from homeassistant.helpers.service_info.hassio import HassioServiceInfo
@@ -227,6 +228,9 @@ class ImmichFrameConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
+        if legacy_entries(self.hass):
+            return await self.async_step_migrate()
+
         if user_input is not None:
             data = normalize_connection_data(user_input)
 
@@ -257,11 +261,14 @@ class ImmichFrameConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_hassio(self, discovery_info: HassioServiceInfo) -> ConfigFlowResult:
         """The controller add-on offered itself and a token through Supervisor discovery."""
+        await self.async_set_unique_id(discovery_info.uuid)
+        self._abort_if_unique_id_configured()  # an offer the user chose to ignore
+        self.context["title_placeholders"] = {"name": discovery_info.name}
+        if legacy_entries(self.hass):
+            return await self.async_step_migrate()
         # ponytail: one add-on per Home Assistant, so any configured frame means it is set up.
         if self._async_current_entries(include_ignore=False):
             return self.async_abort(reason="already_configured")
-        await self.async_set_unique_id(discovery_info.uuid)
-        self._abort_if_unique_id_configured()
 
         self._connection_data = {
             CONF_CONTROLLER_URL: str(discovery_info.config["url"]).rstrip("/"),
@@ -269,7 +276,6 @@ class ImmichFrameConfigFlow(ConfigFlow, domain=DOMAIN):
         self._api_token = str(discovery_info.config["api_token"])
         # A rejected token falls back to the pairing form, as for a reused one.
         self._token_reused = True
-        self.context["title_placeholders"] = {"name": discovery_info.name}
         return await self.async_step_hassio_confirm()
 
     async def async_step_hassio_confirm(
@@ -282,6 +288,28 @@ class ImmichFrameConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="hassio_confirm",
             description_placeholders={"addon": self.context["title_placeholders"]["name"]},
         )
+
+    async def async_step_migrate(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Frames set up under `immich_frame`, the domain before 0.1.125, move here before anything else."""
+        frames = legacy_entries(self.hass)
+        if not frames:  # another flow moved them meanwhile
+            return self.async_abort(reason="already_configured")
+        if user_input is None:
+            return self.async_show_form(
+                step_id="migrate",
+                description_placeholders={
+                    "count": str(len(frames)),
+                    "frames": ", ".join(entry.title for entry in frames),
+                },
+            )
+        moved = await async_move_legacy_entries(self.hass)
+        # The add-on's offer and a manual start can both be waiting on this step
+        for flow in self._async_in_progress():
+            self.hass.config_entries.flow.async_abort(flow["flow_id"])
+        return self.async_abort(reason="migrated", description_placeholders={"count": str(moved)})
 
     async def async_step_pair(
         self,
@@ -418,6 +446,19 @@ class ImmichFrameConfigFlow(ConfigFlow, domain=DOMAIN):
         self,
         import_data: dict[str, Any],
     ) -> ConfigFlowResult:
+        if legacy_id := import_data.get(CONF_LEGACY_ENTRY_ID):
+            # The twin of a frame set up under the old domain; setting it up takes that frame over
+            legacy = self.hass.config_entries.async_get_entry(legacy_id)
+            if legacy is None:
+                return self.async_abort(reason="unknown")
+            await self.async_set_unique_id(
+                f"{legacy.data[CONF_CONTROLLER_URL]}:{legacy.data.get(CONF_DEVICE_ID)}"
+            )
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=legacy.title, data={**legacy.data, CONF_LEGACY_ENTRY_ID: legacy_id}
+            )
+
         data: dict[str, Any] = normalize_connection_data(import_data)
         if import_data.get(CONF_API_TOKEN):
             data[CONF_API_TOKEN] = str(import_data[CONF_API_TOKEN]).strip()

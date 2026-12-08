@@ -9,6 +9,10 @@
           "controller_url": "Controller URL"
         }
       },
+      "migrate": {
+        "title": "이름이 바뀐 통합으로 액자 옮기기",
+        "description": "다른 통합이 `immich_frame` 도메인을 쓰고 있어서, 이 통합의 도메인이 `immich_frame`에서 `immich_frame_controller`로 바뀌었습니다. 아직 예전 도메인에 설정된 액자 ({count}): {frames}.\n\n제출하면 옮깁니다. 기기와 엔티티는 그대로이고, 엔티티 ID, 이름, 구역도 유지됩니다.\n\n액션 이름은 이제 `immich_frame_controller.*`입니다. 예전 `immich_frame.*` 이름도 당분간 동작하지만, 다른 통합이 `immich_frame`을 쓰고 있으면 동작하지 않습니다."
+      },
       "pair": {
         "title": "Pair Controller",
         "description": "[컨트롤러 setup 페이지]({setup_url})를 열고 pairing code를 입력하세요. 이미 controller API token이 있으면 대신 입력할 수 있습니다.",
@@ -49,7 +53,14 @@
     },
     "abort": {
       "already_configured": "이 프레임 컨트롤러는 이미 설정되어 있습니다.",
-      "all_devices_configured": "이 컨트롤러의 액자는 모두 추가되어 있습니다."
+      "all_devices_configured": "이 컨트롤러의 액자는 모두 추가되어 있습니다.",
+      "migrated": "액자 {count}개를 이름이 바뀐 통합으로 옮겼습니다. Home Assistant를 재시작하면 마무리됩니다. 액자를 더 추가하려면 통합을 다시 추가하세요."
+    }
+  },
+  "issues": {
+    "legacy_action": {
+      "title": "{old} 액션의 이름이 바뀌었습니다",
+      "description": "자동화나 스크립트가 `{old}`를 호출했습니다. 이 통합의 도메인이 `immich_frame_controller`로 바뀌어서 액션 이름은 `{new}`입니다. 해당 자동화나 스크립트에서 이름을 바꾸세요. 예전 이름은 이후 릴리스에서 동작하지 않습니다."
     }
   }
 }

@@ -2,7 +2,7 @@
 
 ## 새 Immich 앨범이 Home Assistant에 안 보여요
 
-앨범 선택지는 컨트롤러 캐시에서 나옵니다. 통합은 캐시를 30초마다 읽고, 컨트롤러는 `album_refresh_interval_seconds`(기본 900초)마다 Immich에서 캐시를 갱신합니다. 즉시 반영하려면 **Refresh Albums** 버튼을 누르거나 `immich_frame.refresh_albums` 서비스를 호출하세요.
+앨범 선택지는 컨트롤러 캐시에서 나옵니다. 통합은 캐시를 30초마다 읽고, 컨트롤러는 `album_refresh_interval_seconds`(기본 900초)마다 Immich에서 캐시를 갱신합니다. 즉시 반영하려면 **Refresh Albums** 버튼을 누르거나 `immich_frame_controller.refresh_albums` 서비스를 호출하세요.
 
 ## 비디오는 재생되는데 소리가 안 나요
 

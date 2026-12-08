@@ -25,7 +25,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .api import ImmichFrameApiError, ImmichFrameClient
-from .const import DOMAIN
+from .const import DOMAIN, LEGACY_DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,7 +49,17 @@ class AgendaManager:
         self._unsub_rain: CALLBACK_TYPE | None = None
 
     async def async_start(self) -> None:
-        stored = await self._store.async_load() or {}
+        stored = await self._store.async_load()
+        if stored is None:  # saved under the domain before 0.1.125
+            legacy: Store[dict[str, Any]] = Store(self.hass, 1, f"{LEGACY_DOMAIN}.agenda")
+            stored = await legacy.async_load()
+            # Another integration uses that domain too: only this shape is ours to move
+            if stored and ("frames" in stored or "device_ids" in stored):
+                await self._store.async_save(stored)
+                await legacy.async_remove()
+            else:
+                stored = None
+        stored = stored or {}
         if "device_ids" in stored:  # before 0.1.108 the chosen frames shared one setting
             shared = {key: stored.get(key, default) for key, default in (("calendars", []), ("days", 3), ("widget", False))}
             stored = {"frames": {device_id: dict(shared) for device_id in stored["device_ids"]}}

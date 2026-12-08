@@ -78,7 +78,7 @@ The Home Assistant config flow reads the controller's device list after pairing 
 The integration adds a **Frames** panel to the Home Assistant sidebar:
 
 - **Calls**: two-way audio with frames running the Frame Mic app (0.6+). The frame answers by itself and shows a small *On call* pill. Open Home Assistant over HTTPS so the browser allows the microphone.
-- **Notices**: short family notices shown on every frame or the chosen ones, until tonight, tomorrow night, for an hour, a week, or until deleted. Posted notices can be edited (text, frame, how long) or deleted. Automations can post them with `immich_frame.show_notice`.
+- **Notices**: short family notices shown on every frame or the chosen ones, until tonight, tomorrow night, for an hour, a week, or until deleted. Posted notices can be edited (text, frame, how long) or deleted. Automations can post them with `immich_frame_controller.show_notice`.
 - **Calendar**: upcoming events from Home Assistant calendars, with calendars, days, and the widget chosen per frame. Events take turns with the notices in the pill, or show in a month-calendar widget with notices in their own pill above it.
 
 Notices and the calendar are drawn by the controller's frame page, so they work on every frame without the companion app. Frames reload their page by themselves when the controller is updated.
@@ -123,7 +123,7 @@ For album control:
 
 - Home Assistant reads the controller's album cache every 30 seconds.
 - The controller refreshes that cache from Immich every `album_refresh_interval_seconds` seconds.
-- Use the Home Assistant Refresh Albums button or `immich_frame.refresh_albums` service to force an immediate refresh.
+- Use the Home Assistant Refresh Albums button or `immich_frame_controller.refresh_albums` service to force an immediate refresh.
 - Use the Album select entity for quick single-album selection. `No Album Filter` clears the album filter and leaves immich-kiosk without an `album` URL parameter.
 - Use `No Album Filter` before choosing a person when you want person-only source selection instead of combining album and person source buckets.
 - Use the Albums text entity for multiple albums, separated by commas. Values may be Immich album names or album IDs. Leave it blank, or enter `none`, to clear the album filter.
@@ -133,7 +133,7 @@ For person control:
 
 - Home Assistant reads the controller's person cache every 30 seconds.
 - The controller refreshes people from Immich on the same `album_refresh_interval_seconds` schedule as albums.
-- Use the Home Assistant Refresh People button or `immich_frame.refresh_people` service to force an immediate refresh.
+- Use the Home Assistant Refresh People button or `immich_frame_controller.refresh_people` service to force an immediate refresh.
 - Use the Person select entity for no filter, all named people, or quick single-person selection.
 - Use the People text entity for multiple people, separated by commas. Values may be Immich person names, person IDs, or `all` for all named people.
 - Use the Require All People switch only when multiple people are selected and you want images where all selected people appear together.

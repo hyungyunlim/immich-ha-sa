@@ -50,7 +50,7 @@ MQTT 토픽 하나는 프레임 하나에만 바인딩되며, 이미 다른 곳�
 | `local_public_controller_url`, `local_public_kiosk_url` | LAN에서 액자 브라우저가 쓰는 URL |
 | `external_public_controller_url`, `external_public_kiosk_url` | [터널](./remote-frames)을 통해 액자 브라우저가 쓰는 URL |
 
-프레임마다 네트워크 모드가 있으며 Home Assistant에서 설정합니다 (`Network Mode` select 또는 `immich_frame.set_network_mode` 서비스):
+프레임마다 네트워크 모드가 있으며 Home Assistant에서 설정합니다 (`Network Mode` select 또는 `immich_frame_controller.set_network_mode` 서비스):
 
 - **`local`** — LAN 컨트롤러 프록시 URL 사용
 - **`external`** — 공개(터널) 컨트롤러 프록시 URL 사용
@@ -62,8 +62,8 @@ Home Assistant에 보이는 앨범과 인물 선택지는 컨트롤러 캐시에
 
 - 통합은 캐시를 30초마다 읽습니다.
 - 컨트롤러는 `album_refresh_interval_seconds`(기본 900초, `0`이면 자동 새로고침 끔)마다 Immich에서 캐시를 갱신합니다.
-- Immich에서 앨범을 새로 만든 직후처럼 즉시 반영이 필요하면 **Refresh Albums** / **Refresh People** 버튼 또는 `immich_frame.refresh_albums` / `immich_frame.refresh_people` 서비스를 사용하세요.
+- Immich에서 앨범을 새로 만든 직후처럼 즉시 반영이 필요하면 **Refresh Albums** / **Refresh People** 버튼 또는 `immich_frame_controller.refresh_albums` / `immich_frame_controller.refresh_people` 서비스를 사용하세요.
 
 ## 슬립과 디스플레이 보호
 
-슬립 설정은 `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, `disableSleep`로 노출되며 immich-kiosk URL 쿼리 오버라이드로 적용됩니다. 번인 방지(`burnInInterval`, `burnInDuration`, `burnInOpacity`)도 같은 방식입니다. Home Assistant 엔티티 또는 `immich_frame.set_renderer_options` 서비스로 제어하세요.
+슬립 설정은 `sleepStart`, `sleepEnd`, `sleepIcon`, `sleepDimScreen`, `disableSleep`로 노출되며 immich-kiosk URL 쿼리 오버라이드로 적용됩니다. 번인 방지(`burnInInterval`, `burnInDuration`, `burnInOpacity`)도 같은 방식입니다. Home Assistant 엔티티 또는 `immich_frame_controller.set_renderer_options` 서비스로 제어하세요.

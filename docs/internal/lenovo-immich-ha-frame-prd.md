@@ -493,11 +493,11 @@ Initial entities:
 Initial services:
 
 ```yaml
-immich_frame.set_album
-immich_frame.set_profile
-immich_frame.refresh_albums
-immich_frame.set_renderer_options
-immich_frame.set_network_mode
+immich_frame_controller.set_album
+immich_frame_controller.set_profile
+immich_frame_controller.refresh_albums
+immich_frame_controller.set_renderer_options
+immich_frame_controller.set_network_mode
 ```
 
 Example automation:
@@ -508,7 +508,7 @@ trigger:
   - platform: time
     at: "07:00:00"
 action:
-  - service: immich_frame.set_profile
+  - service: immich_frame_controller.set_profile
     data:
       device_id: lenovo
       profile_id: morning

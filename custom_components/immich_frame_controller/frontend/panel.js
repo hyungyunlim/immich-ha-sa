@@ -1,6 +1,6 @@
 // Frames panel: everything you do with the frames themselves, in one sidebar page.
 //   Calls   - two-way WebRTC audio with frames running Frame Mic 0.6+. The offer goes through
-//             Home Assistant (/api/immich_frame/call); audio flows straight to the frame.
+//             Home Assistant (/api/immich_frame_controller/call); audio flows straight to the frame.
 //   Notices - short family notices the frames show as a pill over the slideshow.
 //   Agenda  - upcoming events from Home Assistant calendars, chosen per frame, shown between the notices,
 //             and rain from a chosen rain sensor.
@@ -207,8 +207,8 @@ class ImmichFramePanel extends HTMLElement {
   async _load() {
     try {
       const [frames, notices] = await Promise.all([
-        this._hass.callApi("GET", "immich_frame/frames"),
-        this._hass.callApi("GET", "immich_frame/notices"),
+        this._hass.callApi("GET", "immich_frame_controller/frames"),
+        this._hass.callApi("GET", "immich_frame_controller/notices"),
       ]);
       this._frames = frames;
       this._notices = notices;
@@ -257,7 +257,7 @@ class ImmichFramePanel extends HTMLElement {
       });
       // STUN, plus Cloudflare TURN when the controller has a key, so calls also work from outside
       const { iceServers } = await this._hass
-        .callApi("GET", `immich_frame/call/${frame.entry_id}`)
+        .callApi("GET", `immich_frame_controller/call/${frame.entry_id}`)
         .catch(() => ({ iceServers: [] }));
       if (this._call !== call) return;
       const pc = (call.pc = new RTCPeerConnection({ iceServers }));
@@ -280,7 +280,7 @@ class ImmichFramePanel extends HTMLElement {
       await pc.setLocalDescription(await pc.createOffer());
       await gatheringDone(pc, 3000);
       if (this._call !== call) return;
-      const { sdp } = await this._hass.callApi("POST", `immich_frame/call/${frame.entry_id}`, {
+      const { sdp } = await this._hass.callApi("POST", `immich_frame_controller/call/${frame.entry_id}`, {
         sdp: pc.localDescription.sdp,
       });
       if (this._call !== call) return;
@@ -302,7 +302,7 @@ class ImmichFramePanel extends HTMLElement {
     call.pc?.close();
     call.stream?.getTracks().forEach((track) => track.stop());
     if (this._audio) this._audio.srcObject = null;
-    if (notifyFrame) this._hass.callApi("DELETE", `immich_frame/call/${call.entryId}`).catch(() => {});
+    if (notifyFrame) this._hass.callApi("DELETE", `immich_frame_controller/call/${call.entryId}`).catch(() => {});
     this._renderCalls();
   }
 
@@ -385,18 +385,18 @@ class ImmichFramePanel extends HTMLElement {
         // "keep" leaves the end as it is
         const body = { text, device_ids: [...this._noticeFrames] };
         if (form.duration.value !== "keep") body.until = DURATIONS[form.duration.value]()?.toISOString() ?? null;
-        await this._hass.callApi("PATCH", `immich_frame/notices/${this._editing.id}`, body);
+        await this._hass.callApi("PATCH", `immich_frame_controller/notices/${this._editing.id}`, body);
         this._editNotice(null);
       } else {
         const until = DURATIONS[form.duration.value]();
-        await this._hass.callApi("POST", "immich_frame/notices", {
+        await this._hass.callApi("POST", "immich_frame_controller/notices", {
           text,
           device_ids: [...this._noticeFrames],
           until: until ? until.toISOString() : undefined,
         });
         form.text.value = "";
       }
-      this._notices = await this._hass.callApi("GET", "immich_frame/notices");
+      this._notices = await this._hass.callApi("GET", "immich_frame_controller/notices");
     } catch (err) {
       this._noticeError = errorMessage(err);
     }
@@ -406,7 +406,7 @@ class ImmichFramePanel extends HTMLElement {
 
   async _deleteNotice(id) {
     try {
-      await this._hass.callApi("DELETE", `immich_frame/notices/${id}`);
+      await this._hass.callApi("DELETE", `immich_frame_controller/notices/${id}`);
       this._notices = this._notices.filter((notice) => notice.id !== id);
       if (this._editing?.id === id) this._editNotice(null);
     } catch (err) {
@@ -480,7 +480,7 @@ class ImmichFramePanel extends HTMLElement {
 
   async _loadAgenda() {
     try {
-      this._agenda = await this._hass.callApi("GET", "immich_frame/agenda");
+      this._agenda = await this._hass.callApi("GET", "immich_frame_controller/agenda");
       this._agendaError = null;
     } catch (err) {
       this._agendaError = errorMessage(err);
@@ -494,7 +494,7 @@ class ImmichFramePanel extends HTMLElement {
     const checked = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((input) => input.value);
     form.save.disabled = true;
     try {
-      this._agenda = await this._hass.callApi("POST", "immich_frame/agenda", {
+      this._agenda = await this._hass.callApi("POST", "immich_frame_controller/agenda", {
         device_id: this._agendaFrame,
         calendars: checked("calendar"),
         days: Number(form.days.value),
@@ -704,4 +704,4 @@ class ImmichFramePanel extends HTMLElement {
   }
 }
 
-customElements.define("immich-frame-panel", ImmichFramePanel);
+customElements.define("immich-frame-controller-panel", ImmichFramePanel);

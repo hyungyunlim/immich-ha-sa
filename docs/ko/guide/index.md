@@ -48,7 +48,7 @@ Immich
 - [FreeKiosk REST API](./freekiosk)를 통한 화면 밝기, 볼륨, 화면 전원
 - 액자 오디오: Frame Speaker로 미디어와 `tts.speak` 재생, [Frame Mic 앱](./speaker-mic)으로 액자 마이크 듣기
 - 사이드바 **Frames** 패널에서 양방향 통화. 선택 사항인 [Cloudflare TURN 키](./speaker-mic#집-밖에서-통화하기)가 있으면 집 밖에서도 통화
-- 액자에 [가족 공지와 캘린더 일정](./notices)을 작은 알약이나 달력 위젯으로 표시, 자동화용 `immich_frame.show_notice` 서비스
+- 액자에 [가족 공지와 캘린더 일정](./notices)을 작은 알약이나 달력 위젯으로 표시, 자동화용 `immich_frame_controller.show_notice` 서비스
 
 ## 보안 모델
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.125
+
+- The Home Assistant integration is renamed from `immich_frame` to `immich_frame_controller` ([#2](https://github.com/hyungyunlim/immich-ha-sa/issues/2)). The ImmichFrame integration installs to the same `custom_components/immich_frame` folder, so only one of the two could be installed, and the Home Assistant Marketplace refused to update this one (*The immich_frame directory belongs to mpross512/ha-immich-frame*). Update both the add-on and the integration and restart. Home Assistant then offers to move your frames: select **Configure** on the discovered **Immich Frame Controller**, or add the integration by hand. Moved frames keep their devices and entities, with the same entity IDs, names, areas and history. Actions are now `immich_frame_controller.*`; the old `immich_frame.*` names keep working for now and raise a repair issue that names the action to change. The Marketplace needs the integration uninstalled and installed again: see [Updating from 0.1.124 or older](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older).
+
 ## 0.1.124
 
 - Rain on frames gives the radar's rate when the rain gauge has yet to count light rain. Some stations' gauges count only 0.5 mm, so in light rain the pill used to say *A few drops* or a far lower rate while the radar had 2 mm/h. Needs [KMA AWS Weather](https://github.com/hyungyunlim/ha-kma-aws) 0.1.2, which adds the radar reading. Update both the add-on and the integration.

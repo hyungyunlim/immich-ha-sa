@@ -43,10 +43,10 @@ Home Assistant 사이드바의 **Frames**를 열고 **공지** 탭을 고릅니�
 
 ## 자동화에서
 
-`immich_frame.show_notice`로 자동화나 스크립트에서 공지를 띄울 수 있습니다.
+`immich_frame_controller.show_notice`로 자동화나 스크립트에서 공지를 띄울 수 있습니다.
 
 ```yaml
-action: immich_frame.show_notice
+action: immich_frame_controller.show_notice
 data:
   message: "🧺 세탁이 끝났어요"
   duration: 60        # 분 단위, 빼면 지울 때까지 표시

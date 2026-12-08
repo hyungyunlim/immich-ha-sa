@@ -18,7 +18,7 @@ function xAxisDominant(sample: AccelerometerSample): boolean | null {
     [
       '-c',
       source,
-      join(process.cwd(), 'custom_components/immich_frame'),
+      join(process.cwd(), 'custom_components/immich_frame_controller'),
       JSON.stringify(sample),
     ],
     { encoding: 'utf8' },

@@ -1,4 +1,7 @@
-DOMAIN = "immich_frame"
+DOMAIN = "immich_frame_controller"
+# The domain before 0.1.125. The ImmichFrame integration installs to the same folder name,
+# so the integration moved out; legacy.py brings the frames set up under it along.
+LEGACY_DOMAIN = "immich_frame"
 
 CONF_CONTROLLER_URL = "controller_url"
 CONF_API_TOKEN = "api_token"
