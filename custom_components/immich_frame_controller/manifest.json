@@ -1,7 +1,7 @@
 {
   "domain": "immich_frame_controller",
   "name": "Immich Frame Controller",
-  "version": "0.1.125",
+  "version": "0.1.126",
   "config_flow": true,
   "documentation": "https://github.com/hyungyunlim/immich-ha-sa",
   "issue_tracker": "https://github.com/hyungyunlim/immich-ha-sa/issues",

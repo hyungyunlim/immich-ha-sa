@@ -48,9 +48,11 @@ HACS는 최신 GitHub 릴리스 태그 버전을 설치합니다. 업데이트�
 ### HACS
 
 1. HACS에서 통합을 업데이트하고, 애드온도 업데이트한 뒤 Home Assistant를 재시작합니다. HACS는 예전 폴더를 그대로 두므로, 다음 단계를 마칠 때까지 액자는 0.1.124로 계속 동작합니다.
-2. **설정 → 기기 및 서비스**에서 발견된 **Immich Frame Controller**의 **구성**을 누릅니다. 옮길 액자 목록이 나오면 제출합니다. 애드온을 쓰지 않으면 발견 항목이 없습니다. **통합구성요소 추가** 목록에는 예전 통합도 같은 이름으로 남아 있으므로, 대신 아래 버튼으로 시작하세요.
+2. 아래 버튼으로 통합을 다시 추가합니다. 옮길 액자 목록이 나오면 제출합니다.
 
    [![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame_controller)
+
+   **통합구성요소 추가** 목록에는 예전 통합도 같은 이름으로 남아 있으므로, 목록 대신 이 버튼을 쓰세요. 애드온이 페어링 코드 없이 첫 액자를 설정했다면 **설정 → 기기 및 서비스**에 발견된 **Immich Frame Controller**도 나타나며, 그 **구성**을 눌러도 똑같이 옮겨집니다.
 3. Home Assistant를 재시작합니다.
 
 옮기는 과정에서 예전 `custom_components/immich_frame` 폴더도 삭제합니다. 그 폴더에 다른 통합이 들어 있으면 건드리지 않습니다.

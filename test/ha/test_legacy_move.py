@@ -31,6 +31,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
+from homeassistant.helpers.service import SERVICE_DESCRIPTION_CACHE
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 OLD = "immich_frame"
@@ -156,6 +157,11 @@ async def test_frames_move_with_their_devices_and_entities(hass: HomeAssistant, 
     issue = ir.async_get(hass).async_get_issue(NEW, "legacy_action_show_notice")
     assert issue.translation_placeholders == {"old": f"{OLD}.show_notice", "new": f"{NEW}.show_notice"}
     await hass.services.async_call(NEW, "show_notice", {"message": "new name"}, blocking=True)
+    # The old names carry their own description: with the old folder gone, Home Assistant has no
+    # `immich_frame` integration to ask for one, and logs an error for each start
+    described = hass.data[SERVICE_DESCRIPTION_CACHE]
+    assert all((OLD, name) in described for name in hass.services.async_services_for_domain(OLD))
+    assert described[(OLD, "show_notice")]["description"] == f"Renamed to {NEW}.show_notice."
 
     # Nothing left to move: the next start is the ordinary form
     result = await hass.config_entries.flow.async_init(NEW, context={"source": "user"})

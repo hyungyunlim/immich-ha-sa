@@ -48,9 +48,11 @@ Frames set up under the old name are moved, not added again. A moved frame keeps
 ### With HACS
 
 1. Update the integration in HACS, update the add-on, and restart Home Assistant. HACS leaves the old folder in place, so the frames keep running on 0.1.124 until the next step.
-2. In **Settings → Devices & services**, select **Configure** on the discovered **Immich Frame Controller**. It lists the frames to move; submit. Without the add-on nothing is discovered: start from this button instead, because the **Add integration** list still shows the old copy under the same name.
+2. Add the integration again with this button. It lists the frames to move; submit.
 
    [![Add integration to my Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=immich_frame_controller)
+
+   Use the button, not the **Add integration** list, which still shows the old copy under the same name. If the add-on set up your first frame without a pairing code, **Settings → Devices & services** also shows a discovered **Immich Frame Controller**, and **Configure** on it does the same.
 3. Restart Home Assistant.
 
 The move also deletes the old `custom_components/immich_frame` folder. It leaves the folder alone if it holds another integration.

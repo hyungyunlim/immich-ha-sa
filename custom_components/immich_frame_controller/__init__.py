@@ -14,6 +14,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import aiohttp_client, config_validation as cv, issue_registry as ir
+from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.util import dt as dt_util
 
 from .api import ImmichFrameApiError, ImmichFrameClient, TelemetryStreamUnsupported
@@ -187,6 +188,9 @@ def _register_services(hass: HomeAssistant, legacy_actions: bool) -> None:
         if legacy_actions:
             # ponytail: automations written for immich_frame.* keep working; drop with the next breaking release
             hass.services.async_register(LEGACY_DOMAIN, name, _legacy_action(hass, handler), schema=schema)
+            # Described here: Home Assistant would otherwise look for an integration named
+            # immich_frame to describe it, and log an error once the old folder is gone
+            async_set_service_schema(hass, LEGACY_DOMAIN, name, {"description": f"Renamed to {DOMAIN}.{name}."})
 
     async def set_album(call: ServiceCall) -> None:
         client, coordinator = _runtime_for_call(hass, call)

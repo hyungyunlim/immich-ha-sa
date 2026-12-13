@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.1.126
+
+- Home Assistant no longer logs *Failed to load services.yaml for integration: immich_frame* at each start after the frames have moved to `immich_frame_controller`. The old `immich_frame.*` action names now carry their own description, which says what each one is renamed to. Integration update only.
+- The [update guide](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older) starts the move from its **Add integration** button. A controller that was paired with a code is not discovered, so most installs never saw the discovered card that 0.1.125's notes pointed to.
+
 ## 0.1.125
 
-- The Home Assistant integration is renamed from `immich_frame` to `immich_frame_controller` ([#2](https://github.com/hyungyunlim/immich-ha-sa/issues/2)). The ImmichFrame integration installs to the same `custom_components/immich_frame` folder, so only one of the two could be installed, and the Home Assistant Marketplace refused to update this one (*The immich_frame directory belongs to mpross512/ha-immich-frame*). Update both the add-on and the integration and restart. Home Assistant then offers to move your frames: select **Configure** on the discovered **Immich Frame Controller**, or add the integration by hand. Moved frames keep their devices and entities, with the same entity IDs, names, areas and history. Actions are now `immich_frame_controller.*`; the old `immich_frame.*` names keep working for now and raise a repair issue that names the action to change. The Marketplace needs the integration uninstalled and installed again: see [Updating from 0.1.124 or older](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older).
+- The Home Assistant integration is renamed from `immich_frame` to `immich_frame_controller` ([#2](https://github.com/hyungyunlim/immich-ha-sa/issues/2)). The ImmichFrame integration installs to the same `custom_components/immich_frame` folder, so only one of the two could be installed, and the Home Assistant Marketplace refused to update this one (*The immich_frame directory belongs to mpross512/ha-immich-frame*). Update both the add-on and the integration and restart. Then add the integration again with the button in the [update guide](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older): it lists your frames and moves them. Moved frames keep their devices and entities, with the same entity IDs, names, areas and history. Actions are now `immich_frame_controller.*`; the old `immich_frame.*` names keep working for now and raise a repair issue that names the action to change. The Marketplace needs the integration uninstalled and installed again: see [Updating from 0.1.124 or older](https://immich-frame.junlim.org/en/guide/integration-install#updating-from-0-1-124-or-older).
 
 ## 0.1.124
 
