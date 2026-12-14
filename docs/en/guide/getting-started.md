@@ -6,7 +6,7 @@
 - A running **immich-kiosk** instance
 - **Home Assistant 2026.3.0** or newer
 - For the add-on: **Home Assistant OS** or **Supervised**. Home Assistant Container/Core users run the controller as a [standalone Docker container](./standalone-docker) instead.
-- A frame device with a kiosk browser — Fully Kiosk Browser or FreeKiosk on Android works well
+- A frame device with a kiosk browser — [FreeKiosk](./freekiosk) (recommended: the controller drives its screen, brightness, and volume) or Fully Kiosk Browser on Android. [Kiosk Satellite and image-only clients](./other-clients) work too.
 
 ::: tip Kiosk password
 If your immich-kiosk instance uses `KIOSK_PASSWORD`, give the controller the same value (`kiosk_password` add-on option, or `KIOSK_PASSWORD` env for standalone Docker). The controller appends the required `password` query parameter when it generates the renderer URL.

@@ -210,6 +210,14 @@ export function buildProxiedRendererUrl(
   };
 }
 
+// immich-kiosk's /image answers one raw JPEG, picked with the same query filters as its slideshow (videos skipped,
+// `layout=portrait|landscape` picks the orientation); display options such as the clock are ignored there.
+export function buildKioskImageUrl(device: FrameDevice, state: FrameState, options: RendererUrlOptions = {}): string {
+  const url = new URL(buildRendererUrl(device, { ...state, networkMode: 'local' }, undefined, options).rendererUrl);
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}/image`;
+  return url.toString();
+}
+
 export function selectKioskBaseUrl(device: FrameDevice, mode: ResolvedNetworkMode): string {
   if (mode === 'external') {
     if (!device.externalKioskBaseUrl) {

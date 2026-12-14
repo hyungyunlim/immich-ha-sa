@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.127
+
+- Each frame has a photo-only image URL, `/frame/<device-id>/image` (or `/f/<alias>/image`), for clients that show a picture instead of a web page, such as Kiosk Satellite's Image URL screensaver, e-ink frames, or ESPHome displays ([#3](https://github.com/hyungyunlim/immich-ha-sa/issues/3)). Every request answers one JPEG that immich-kiosk picks with the frame's current albums, people, filters, and orientation, so profile and filter changes from Home Assistant apply to the next photo without a new URL. The controller adds the kiosk password, so the client never sees it. Clock, weather, notices, and other overlays stay on the web frame page. See [Kiosk Satellite and Image URL](https://immich-frame.junlim.org/en/guide/other-clients). Add-on update only.
+
 ## 0.1.126
 
 - Home Assistant no longer logs *Failed to load services.yaml for integration: immich_frame* at each start after the frames have moved to `immich_frame_controller`. The old `immich_frame.*` action names now carry their own description, which says what each one is renamed to. Integration update only.

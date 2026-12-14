@@ -50,7 +50,7 @@ http://<controller-host>:8082/pair
 /f/kitchen-frame-8k2p
 ```
 
-Use that stable path as the device's long-lived start URL in Fully Kiosk / FreeKiosk.
+Use that stable path as the device's long-lived start URL in Fully Kiosk / FreeKiosk. For a client that shows an image instead of a web page, add `/image` (see [Kiosk Satellite and Image URL](./other-clients)).
 
 ## Next steps
 

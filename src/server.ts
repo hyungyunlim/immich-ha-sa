@@ -13,7 +13,7 @@ import { renderFramePage } from './framePage.js';
 import { fail, ok, requestContext } from './http.js';
 import { ImmichClient } from './immichClient.js';
 import { FreeKioskMqttBridge, type FreeKioskMqttSnapshot } from './mqttClient.js';
-import { buildProxiedRendererUrl, buildRendererUrl, controllerBaseUrlForContext } from './rendererUrl.js';
+import { buildKioskImageUrl, buildProxiedRendererUrl, buildRendererUrl, controllerBaseUrlForContext } from './rendererUrl.js';
 import { renderSetupBlockedPage, renderSetupPage } from './setupPage.js';
 import { JsonStore } from './store.js';
 import type { AgendaForFrame, AlbumCache, FrameClaim, FrameCommand, FrameDevice, FrameNotice, FrameState, PersonCache } from './types.js';
@@ -29,6 +29,8 @@ const REMOTE_VOLUME_STEP = 10;
 // ponytail: fixed wait; poll /api/status for the change if a device needs longer.
 const REMOTE_VOLUME_SETTLE_MS = 400;
 const FRAME_COMMAND_ACK_TIMEOUT_MS = 3_000;
+// immich-kiosk's /image picks, downloads and re-encodes one photo; a slow Immich or NAS can take seconds.
+const KIOSK_IMAGE_TIMEOUT_MS = 30_000;
 
 export type RemoteAvailability = 'online' | 'offline' | 'unknown';
 
@@ -1442,6 +1444,17 @@ export function createServer(deps: ServerDeps): FastifyInstance {
       .send(renderFramePage(device, { preview: query.preview === '1' }));
   });
 
+  // One photo per request for clients that show an image URL instead of a web page (Kiosk Satellite's Image URL
+  // screensaver, e-ink or ESPHome frames), picked with the frame's current albums, people and filters.
+  app.get('/frame/:deviceId/image', async (request, reply) => {
+    const { deviceId } = request.params as { deviceId: string };
+    await sendFrameImage(store.getDevice(deviceId), reply);
+  });
+  app.get('/f/:alias/image', async (request, reply) => {
+    const { alias } = request.params as { alias: string };
+    await sendFrameImage(store.getDeviceByAlias(normalizeAlias(alias)), reply);
+  });
+
   app.all('/kiosk-proxy/:deviceId', proxyKioskRequest);
   app.all('/kiosk-proxy/:deviceId/*', proxyKioskRequest);
 
@@ -2564,6 +2577,44 @@ export function createServer(deps: ServerDeps): FastifyInstance {
     store.markDeviceSeen(device.id, ip);
     if (previousIp !== ip) {
       app.log.info({ deviceId: device.id, ip, port }, 'FreeKiosk auto-discovery updated frame endpoint');
+    }
+  }
+
+  async function sendFrameImage(device: FrameDevice | undefined, reply: FastifyReply) {
+    const state = device ? store.getFrameState(device.id) : undefined;
+    if (!device || !state) {
+      reply.status(404).send(fail('FRAME_NOT_FOUND', 'Frame not found'));
+      return;
+    }
+    // The kiosk password is added here, so it never reaches the image client.
+    const url = buildKioskImageUrl(device, state, {
+      kioskPassword: kioskPasswordForDevice(device, deps.config.kioskPassword),
+    });
+    try {
+      const response = await fetch(url, {
+        // immich-kiosk's /image keeps an album's place under its request ID, which it takes from X-Request-ID.
+        // A new ID per request restarted Newest/Oldest at the first photo every time (seen on immich-kiosk 0.45,
+        // 2026-12-14); a fixed one per frame steps through the album and plays random order without repeats.
+        // ponytail: relies on that kiosk detail; if it changes, Newest/Oldest repeat the first photo again.
+        headers: { 'x-request-id': `immich-frame-controller-${device.id}` },
+        signal: AbortSignal.timeout(KIOSK_IMAGE_TIMEOUT_MS),
+      });
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!response.ok || !contentType.startsWith('image/')) {
+        await response.body?.cancel().catch(() => undefined);
+        reply.status(502).send(fail(
+          'KIOSK_IMAGE_FAILED',
+          `immich-kiosk /image answered HTTP ${response.status} ${contentType || 'without a content type'}, not an image`,
+        ));
+        return;
+      }
+      const assetId = response.headers.get('x-immich-asset-id');
+      if (assetId) reply.header('x-immich-asset-id', assetId);
+      reply.header('cache-control', 'no-store, max-age=0')
+        .type(contentType)
+        .send(Buffer.from(await response.arrayBuffer()));
+    } catch (error) {
+      reply.status(502).send(fail('KIOSK_IMAGE_FAILED', error instanceof Error ? error.message : String(error)));
     }
   }
 

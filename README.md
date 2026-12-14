@@ -14,6 +14,7 @@ What it adds on top of immich-kiosk:
 
 - One fixed frame URL; albums, people, profiles, filters, renderer options, and sleep schedules change from Home Assistant.
 - FreeKiosk hardware control: screen, brightness, volume, and live telemetry over REST or MQTT.
+- A photo-only image URL, `/frame/<device-id>/image`, for clients that show a picture instead of a web page, such as Kiosk Satellite's Image URL screensaver or e-ink frames. See [Kiosk Satellite and Image URL](https://immich-frame.junlim.org/en/guide/other-clients).
 - A **Frame Speaker** media player, and listening, Home Assistant media-browser playback, and two-way calls through the optional [Frame Mic](apps/frame-mic/README.md) companion app. Calls also work from outside the home with an optional Cloudflare TURN key.
 - A **Frames** sidebar panel for calls, family notices, and calendar events (from any Home Assistant calendar) shown on the frames as a small pill or a month-calendar widget.
 
@@ -267,6 +268,12 @@ curl -X POST http://localhost:8080/api/notices \
   -H "Authorization: Bearer $CONTROLLER_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"text":"🍽️ Dinner out at 7","deviceIds":["lenovo"],"until":"2026-10-21T23:59:00+09:00"}'
+```
+
+Get one photo for the frame's current albums, people, and filters as a JPEG (no token; the controller adds the kiosk password):
+
+```bash
+curl -o photo.jpg http://localhost:8080/frame/lenovo/image
 ```
 
 Other endpoints: `GET /api/notices`, `PATCH`/`DELETE /api/notices/:id`, `GET`/`PUT /api/agenda` (each frame's calendar events, pushed by the integration), `GET /api/calls/ice-servers`, `GET`/`PUT /api/frames/:id/mic`, `POST`/`DELETE /api/frames/:id/call`, and `POST /api/frames/:id/audio`.

@@ -46,6 +46,7 @@ Immich
 - Renderer options: transitions, layout, image fit, clock, date, weather, image metadata, font size, background blur, progress bar, burn-in protection, sleep schedule
 - Video playback and archived-asset visibility
 - Display brightness, volume, and screen power through the [FreeKiosk REST API](./freekiosk)
+- A photo-only [image URL](./other-clients) for clients that show a picture instead of a web page, such as Kiosk Satellite's Image URL screensaver
 - Audio on the frame: media and `tts.speak` on the Frame Speaker, and listening through the frame microphone with the [Frame Mic app](./speaker-mic)
 - Two-way calls from the **Frames** sidebar panel, also from outside the home with an optional [Cloudflare TURN key](./speaker-mic#calls-from-outside)
 - [Family notices and calendar events](./notices) on the frames, as a small pill or a month-calendar widget, plus the `immich_frame_controller.show_notice` service for automations

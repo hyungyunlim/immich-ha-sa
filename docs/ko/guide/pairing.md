@@ -50,7 +50,7 @@ http://<controller-host>:8082/pair
 /f/kitchen-frame-8k2p
 ```
 
-이 고정 경로를 Fully Kiosk / FreeKiosk의 시작 URL로 사용하세요.
+이 고정 경로를 Fully Kiosk / FreeKiosk의 시작 URL로 사용하세요. 웹 페이지 대신 이미지를 보여주는 클라이언트라면 끝에 `/image`를 붙이세요([Kiosk Satellite와 이미지 URL](./other-clients) 참고).
 
 ## 다음 단계
 

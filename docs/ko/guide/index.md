@@ -46,6 +46,7 @@ Immich
 - 렌더러 옵션: 전환 효과, 레이아웃, 이미지 핏, 시계, 날짜, 날씨, 이미지 메타데이터, 폰트 크기, 배경 블러, 진행 바, 번인 방지, 슬립 스케줄
 - 비디오 재생, 아카이브 자산 표시
 - [FreeKiosk REST API](./freekiosk)를 통한 화면 밝기, 볼륨, 화면 전원
+- 웹 페이지 대신 사진을 보여주는 클라이언트를 위한 사진 전용 [이미지 URL](./other-clients) (예: Kiosk Satellite의 Image URL 화면보호기)
 - 액자 오디오: Frame Speaker로 미디어와 `tts.speak` 재생, [Frame Mic 앱](./speaker-mic)으로 액자 마이크 듣기
 - 사이드바 **Frames** 패널에서 양방향 통화. 선택 사항인 [Cloudflare TURN 키](./speaker-mic#집-밖에서-통화하기)가 있으면 집 밖에서도 통화
 - 액자에 [가족 공지와 캘린더 일정](./notices)을 작은 알약이나 달력 위젯으로 표시, 자동화용 `immich_frame_controller.show_notice` 서비스

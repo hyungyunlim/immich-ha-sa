@@ -78,7 +78,7 @@ title: Immich Frame Controller
   <section class="landing-points">
     <div class="landing-point">
       <h3>Set up the frame once</h3>
-      <p>The frame browser points at a single permanent URL. Which photos it shows, and how, is decided server-side — per frame.</p>
+      <p>The frame points at a single permanent URL: the frame page in a kiosk browser, or a plain image URL on devices too slow for a web page. Which photos it shows, and how, is decided server-side — per frame.</p>
     </div>
     <div class="landing-point">
       <h3>Control from Home Assistant</h3>

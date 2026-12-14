@@ -1725,6 +1725,79 @@ describe('controller API', () => {
     await new Promise<void>((resolve) => kiosk.close(() => resolve()));
   });
 
+  it('serves one immich-kiosk photo for the frame filters at /frame/:id/image', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'immich-frame-api-'));
+    tempDirs.push(dir);
+    const kioskRequests: string[] = [];
+    let kioskStatus = 200;
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+    const kioskRequestIds: unknown[] = [];
+    const kiosk = createHttpServer((request, response) => {
+      kioskRequests.push(request.url ?? '');
+      kioskRequestIds.push(request.headers['x-request-id']);
+      response.statusCode = kioskStatus;
+      if (kioskStatus !== 200) {
+        response.setHeader('content-type', 'application/json');
+        response.end('{"message":"Internal Server Error"}');
+        return;
+      }
+      response.setHeader('content-type', 'image/jpeg');
+      response.setHeader('x-immich-asset-id', 'asset-1');
+      response.end(jpeg);
+    });
+    await new Promise<void>((resolve) => kiosk.listen(0, '127.0.0.1', resolve));
+
+    const config = { ...buildConfig(dir), kioskPassword: 'kiosk-secret' };
+    const store = new JsonStore(config.storePath, config.defaultDevice);
+    store.updateDevice('lenovo', {
+      alias: 'living-room',
+      localKioskBaseUrl: `http://127.0.0.1:${(kiosk.address() as AddressInfo).port}/kiosk`,
+    });
+    store.updateFrameState('lenovo', (state) => ({
+      ...state,
+      activeAlbumIds: ['album-1'],
+      activePersonIds: ['person-1'],
+      filterNewest: 50,
+      layout: 'portrait',
+    }));
+    const server = createTestServer({ config, store });
+
+    const image = await server.inject({ method: 'GET', url: '/frame/lenovo/image' });
+    expect(image.statusCode).toBe(200);
+    expect(image.headers['content-type']).toBe('image/jpeg');
+    expect(image.headers['cache-control']).toContain('no-store');
+    expect(image.headers['x-immich-asset-id']).toBe('asset-1');
+    expect(image.rawPayload).toEqual(jpeg);
+    const first = new URL(kioskRequests[0], 'http://kiosk.local');
+    expect(first.pathname).toBe('/kiosk/image');
+    expect(first.searchParams.getAll('album')).toEqual(['album-1']);
+    expect(first.searchParams.getAll('person')).toEqual(['person-1']);
+    expect(first.searchParams.get('filter_newest')).toBe('50');
+    expect(first.searchParams.get('layout')).toBe('portrait');
+    expect(first.searchParams.get('password')).toBe('kiosk-secret');
+    // A fixed request ID per frame lets immich-kiosk step through Newest/Oldest order instead of restarting.
+    expect(kioskRequestIds[0]).toBe('immich-frame-controller-lenovo');
+
+    // A profile or filter change applies to the next photo; the client URL stays the same.
+    store.updateFrameState('lenovo', (state) => ({ ...state, activeAlbumIds: ['album-2'] }));
+    const aliased = await server.inject({ method: 'GET', url: '/f/living-room/image' });
+    expect(aliased.statusCode).toBe(200);
+    expect(new URL(kioskRequests[1], 'http://kiosk.local').searchParams.getAll('album')).toEqual(['album-2']);
+    expect(kioskRequestIds[1]).toBe('immich-frame-controller-lenovo');
+
+    kioskStatus = 500;
+    const failed = await server.inject({ method: 'GET', url: '/frame/lenovo/image' });
+    expect(failed.statusCode).toBe(502);
+    expect(failed.json().error.code).toBe('KIOSK_IMAGE_FAILED');
+    expect(failed.body).not.toContain('kiosk-secret');
+
+    const missing = await server.inject({ method: 'GET', url: '/frame/missing/image' });
+    expect(missing.statusCode).toBe(404);
+
+    await server.close();
+    await new Promise<void>((resolve) => kiosk.close(() => resolve()));
+  });
+
   it('serves the add-on console from root and double-slash setup paths', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'immich-frame-api-'));
     tempDirs.push(dir);

@@ -6,7 +6,7 @@
 - 실행 중인 **immich-kiosk** 인스턴스
 - **Home Assistant 2026.3.0** 이상
 - 애드온 사용 시: **Home Assistant OS** 또는 **Supervised**. Container/Core 사용자는 [독립 Docker](./standalone-docker)로 컨트롤러를 실행합니다.
-- 키오스크 브라우저가 설치된 액자 — 안드로이드의 Fully Kiosk Browser 또는 FreeKiosk
+- 키오스크 브라우저가 설치된 액자 — 안드로이드의 [FreeKiosk](./freekiosk)(권장: 컨트롤러가 화면·밝기·볼륨을 제어) 또는 Fully Kiosk Browser. [Kiosk Satellite와 이미지 전용 클라이언트](./other-clients)도 쓸 수 있습니다.
 
 ::: tip Kiosk 비밀번호
 immich-kiosk에서 `KIOSK_PASSWORD`를 사용 중이라면 컨트롤러에도 같은 값을 설정하세요 (애드온 옵션 `kiosk_password`, 독립 Docker는 `KIOSK_PASSWORD` 환경변수). 컨트롤러가 렌더러 URL을 생성할 때 필요한 `password` 쿼리 파라미터를 자동으로 덧붙입니다.

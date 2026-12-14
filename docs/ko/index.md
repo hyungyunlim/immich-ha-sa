@@ -78,7 +78,7 @@ title: Immich Frame Controller
   <section class="landing-points">
     <div class="landing-point">
       <h3>액자 설정은 한 번만</h3>
-      <p>액자 브라우저는 영구 URL 하나만 바라봅니다. 어떤 사진을 어떻게 보여줄지는 서버에서, 액자별로 결정됩니다.</p>
+      <p>액자는 영구 URL 하나만 바라봅니다. 키오스크 브라우저라면 액자 페이지를, 웹 페이지가 버거운 기기라면 이미지 URL을 엽니다. 어떤 사진을 어떻게 보여줄지는 서버에서, 액자별로 결정됩니다.</p>
     </div>
     <div class="landing-point">
       <h3>Home Assistant로 제어</h3>
